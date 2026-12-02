@@ -358,6 +358,7 @@ Otus Lisp homepage: <https://github.com/otus-lisp/>.|) 1))
                                                                   #null
                                                                   '(posix      string-port  ieee-float)
                                                                   '(#o1000000  #o0400       #o0020    ))))))
+                                             (*features* (if interactive? (cons 'interactive *features*) *features*))
 
                                              ; OS/Platform
                                              (*features* (let ((uname (syscall 63)))
