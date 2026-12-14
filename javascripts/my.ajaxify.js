@@ -35,6 +35,7 @@ function show(page)
          this.target = "_blank";
       });
       Rainbow.color();
+      attachDoitButtons();
    });
 }
 

@@ -1,6 +1,5 @@
 # Site settings
 title: Ol (Otus Lisp)
-email: yuriy.chumak@mail.com
 description: Otus Lisp project page
 baseurl: "/ol"
 url: "http://yuriy-chumak.github.io"

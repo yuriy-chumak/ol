@@ -8,15 +8,11 @@ categories: index
 
 **Теперь мы и в Твиттере! Все актуальные новости о проекте на [@otus_lisp](https://twitter.com/otus_lisp).**
 
-## ✨ Версия [2.6](https://github.com/yuriy-chumak/ol/releases/tag/2.6) вышла!
+## ✨ Версия [3.0](https://github.com/yuriy-chumak/ol) уже в бете и скоро выйдет!
 
 **Otus Lisp** (произносится как [о́тэс лисп]), или сокращенно Ol ([о́л]) - чисто[\*](#pure) функциональный диалект языка Lisp.
 
-Ol реализован как расширенное подмножество Scheme [R<sup>7</sup>RS](http://www.schemers.org/Documents/Standards/R5RS/), включая, но не ограничиваясь, некоторые из [SRFI](https://r7rs.org). Маленький, встраиваемый и кроссплатформенный; может работать в собственной песочнице (в системах, где песочница поддерживается); предоставляет портабельный, высокоуровневый путь для вызова написанного на других языках кода. Вы можете использовать его под GNU/Linux, Windows, всевозможных Unix, различных BSD, Android, webOS, macOS, Minoca и многих других операционных системах на различных архитектурах (x86/x86_64, arm/aarch64, mips, ppc, ...) платформах (ODroid, LattePanda и т.д.).
-
-<a href="https://twitter.com/otus_lisp"><img align="right" src="https://img.shields.io/twitter/url/https/twitter.com/otus_lisp.svg?style=social&label=Follow%20%40otus_lisp"></a></br>
-<a href="https://mastodon.social/@otus_lisp"><img align="right" src="https://img.shields.io/mastodon/follow/111901537687270934"></a></br>
-
+Ol реализован как расширенное подмножество Scheme [R<sup>7</sup>RS](http://www.schemers.org/Documents/Standards/R5RS/), включая, но не ограничиваясь, некоторыми из [SRFI](https://r7rs.org). Маленький, встраиваемый и кроссплатформенный; может работать в собственной песочнице (в системах, где песочница поддерживается); предоставляет портабельный, высокоуровневый путь для вызова написанного на других языках кода. Вы можете использовать его под GNU/Linux, Windows, всевозможных Unix, различных BSD, Android, webOS, macOS, Minoca и многих других операционных системах на различных архитектурах (x86/x86_64, arm/aarch64, mips, ppc, ...) платформах (ODroid, LattePanda и т.д.).
 
 ### Описание языка и список функций
 
@@ -102,25 +98,21 @@ Otus Lisp досупен под двумя лицензиями:
 Теперь вы можете использовать традиционную математическую нотацию пока программируете в Ol. `(\\ )` - сокращение для макроса "infix-notation".
 
 Попробуйте несколько примеров:
-<pre><code id="infix1" data-language="ol">(import (math infix-notation))
+```ol
+(\\  2 + 3 * 5 - 7 )
+```
 
-(print (\\ 2 + 3 * 5 - 7))
-</code><button class="doit" onclick="doit(infix1.textContent)">send to the terminal</button></pre>
+```ol
+(\\  (2 + 3) * (5 - 7) )
+```
 
-<pre><code id="infix2" data-language="ol">(import (math infix-notation))
+```ol
+(\\  2 + sqrt(16) )
+```
 
-(print (\\ (2 + 3) * (5 - 7)))
-</code><button class="doit" onclick="doit(infix2.textContent)">send to the terminal</button></pre>
-
-<pre><code id="infix4" data-language="ol">(import (math infix-notation))
-
-(print (\\ 2 + sqrt(16)))
-</code><button class="doit" onclick="doit(infix4.textContent)">send to the terminal</button></pre>
-
-<pre><code id="infix5" data-language="ol">(import (math infix-notation))
-
-(print (\\ 7! - 2/3))
-</code><button class="doit" onclick="doit(infix5.textContent)">send to the terminal</button></pre>
+```ol
+(\\  7! - 2/3) )
+```
 
 
 ### Сборка проекта и другие мелочи
@@ -150,12 +142,15 @@ Otus Lisp распространяется в виде двух исполняе
 ### [Обучалка](?ru/tutorial)
 
 Например, попробуйте этот пример:
-<pre><code id="fold1" data-language="ol">(fold * 1 (iota 100 1 1))</code><button class="doit" onclick="doit(fold1.textContent)">отправить в терминал</button></pre>
+```ol
+(fold * 1 (iota 100 1 1))
+```
 
 Нажав "отправить в терминал" или введя пример вручную вы должны получить красивое длинное число - результат вычисления факториала 99.
 
 Или вот пример посерьезнее: как насчет числа Пи? Я имею ввиду вычислить первые 200 цифр числа Пи? А может хотите 1000? Легко (для вас - легко, а вашему компьютеру придется потрудиться; так что пожалуйста, имейте терпение - на более слабых компьютерах это может занять некоторое время).
-<pre><code id="samplePi" data-language="ol">(define (pi total-digits)
+```ol
+(define (pi total-digits)
    (let loop ((q 1) (r 0) (t 1) (k 1) (n 3) (l 3) (digits total-digits))
       (unless (eq? digits 0)
          (if (< (- (+ (* 4 q) r) t) (* n t))
@@ -178,7 +173,8 @@ Otus Lisp распространяется в виде двух исполняе
                      digits)))))
     (print))
 
-(pi 200)</code><button class="doit" onclick="doit(samplePi.textContent)">отправить в терминал</button></pre>
+(pi 500)
+```
 
 
 По [ссылке](?ru/tutorial) можно почитать детальнее про проект, а так же как программировать под ol и детали внутренней реализации. В общем все, что касается непосредственно языка и виртуальной машины (документация в процессе наполнения).

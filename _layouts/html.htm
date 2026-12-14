@@ -1,166 +1,372 @@
 <!doctype html>
 <html>
  <head>
-   <meta charset="utf-8">
-   <meta http-equiv="X-UA-Compatible" content="chrome=1">
-   <title>{{ page.title }}</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="chrome=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ page.title }}</title>
 
-   <!-- Google Analytics -->
-   <script>
-   (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-   (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-   m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-   })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  <!-- Google Analytics -->
+  <script>
+    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+    m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+    })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
 
-   ga('create', 'UA-107561028-1', 'auto');
-   ga('send', 'pageview');
-   </script>
-   <!-- End Google Analytics -->
+    ga('create', 'UA-107561028-1', 'auto');
+    ga('send', 'pageview');
+  </script>
+  <!-- End Google Analytics -->
 
-   <link rel="stylesheet" href="stylesheets/styles.css">
-   <link rel="stylesheet" href="stylesheets/github-light.css">
+  <link  href="stylesheets/styles.css" rel="stylesheet">
+  <link  href="stylesheets/github-light.css" rel="stylesheet">
 
-   <script src="javascripts/jquery-2.1.1.min.js"></script>
-   <link  href="stylesheets/jquery.terminal-2.35.3.min.css" rel="stylesheet"/>
-   <script src="javascripts/jquery.terminal-2.35.3.min.js"></script>
-   <!-- <script src="javascripts/jquery.mousewheel.min.js"></script> -->
-   <script src="javascripts/jquery.history-1.8.2.min.js"></script>
+  <script src="javascripts/jquery-2.1.1.min.js"></script>
 
-   <script src="javascripts/rainbow-1.1.9.min.js"></script>
-   <script src="javascripts/language/ol.js"></script>
-   <link  href="stylesheets/language/themes/github.css" rel="stylesheet">
+  <link  href="https://cdn.jsdelivr.net/npm/@xterm/xterm/css/xterm.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit/lib/addon-fit.js"></script>
 
-   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-   <!--[if lt IE 9]>
-   <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
-   <![endif]-->
+  <!-- <script src="javascripts/jquery.mousewheel.min.js"></script> -->
+  <script src="javascripts/jquery.history-1.8.2.min.js"></script>
 
-   <style media="screen" type="text/css">
-.overlay {
-   position: fixed;
-   top: 0; left: 0;
-   width: 100%;
-   height: 100%;
-   background: rgba(0, 0, 0, 0.7);
-   visibility: hidden;
-   opacity: 0;
-}
-.overlay:target {
-   visibility: visible;
-   opacity: 1;
-}
+  <script src="javascripts/rainbow-1.1.9.min.js"></script>
+  <script src="javascripts/language/ol.js"></script>
+  <link  href="stylesheets/language/themes/github.css" rel="stylesheet">
 
-header .popup {
-   margin: 70px auto;
-   padding: 20px;
-   background: #fff;
-   border-radius: 5px;
-   width: 60%;
-   height: 60%;
-   position: relative;
+  <!--[if lt IE 9]>
+  <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+  <![endif]-->
 
-   overflow:auto;
-}
+  <style media="screen" type="text/css">
+      .overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        visibility: hidden;
+        opacity: 0;
+      }
+      .overlay:target {
+        visibility: visible;
+        opacity: 1;
+      }
 
-/* close button*/
-.popup .close {
-   position: absolute;
-   top: 20px;
-   right: 30px;
-   font-size: 30px;
-   font-weight: bold;
-   text-decoration: none;
-   color: #333;
-}
-.popup .close:hover {
-   color: orange;
-}
-.popup .content {
-   max-height: 30%;
-   overflow: auto;
-}
+      header .popup {
+        margin: 70px auto;
+        padding: 20px;
+        background: #fff;
+        border-radius: 5px;
+        width: 60%;
+        height: 60%;
+        position: relative;
 
-   </style>
+        overflow:auto;
+      }
+
+      /* close button*/
+      .popup .close {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        font-size: 30px;
+        font-weight: bold;
+        text-decoration: none;
+        color: #333;
+      }
+      .popup .close:hover {
+        color: orange;
+      }
+      .popup .content {
+        max-height: 30%;
+        overflow: auto;
+      }
+  </style>
+
+  <!-- стили тем -->
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #000000;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121214;
+      --fg: #f4f4f5;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    #theme-toggle {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1000;
+      font-size: 1.5rem;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: inherit;
+    }
+  </style>
+
  </head>
  <body>
-   <div class="wrapper">
+  <script>
+    (function () {
+      let theme = "light";
+      try {
+        const saved = localStorage.getItem("theme");
+        if (saved === "dark" || saved === "light") {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          theme = "dark";
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <button id="theme-toggle" type="button">☀</button>
+  <script>
+    (function () {
+      const btn = document.getElementById("theme-toggle");
+
+      function sync(theme) {
+        const isDark = theme === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        btn.textContent = isDark ? "☀️" : "🌙";
+      }
+
+      sync(document.documentElement.getAttribute("data-theme") || "light");
+
+      btn.addEventListener("click", function () {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        sync(next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch (e) {}
+      });
+    })();
+  </script>
+
+  <div class="wrapper">
       <header>
          <h1><a href="/ol/">Ol</a> /Otus Lisp/</h1>
-         <h3>Otus Lisp is a purely* functional dialect of small, embeddable and crossplatform Lisp.</h3>
-         <div style="overflow: auto">
-            <span style="float: left">
-               <div>
-                  <a href="https://travis-ci.org/yuriy-chumak/ol" target="_blank">
-                  <img src="https://travis-ci.org/yuriy-chumak/ol.svg" alt="Travis-CI project page"></a>
-               </div>
-               <div>
-                  <a href="https://github.com/yuriy-chumak/ol" target="_blank">
-                  <img src="assets/view-github-project-page.svg" alt="View GitHub project page"></a>
-               </div>
-            </span>
-            <span style="float: right">
-               <a href="https://gitter.im/otus-lisp/Lobby?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge">
-               <img src="assets/chat-on-gitter.svg" alt="Live Chat"></a>
-            </span>
-            <span style="float: right">
-               <a href="https://twitter.com/otus_lisp">
-               <img src="https://img.shields.io/twitter/url/https/twitter.com/otus_lisp.svg?style=social&label=Follow%20%40otus_lisp" alt="Follow us on Twitter"></a>
-            </span>
-         </div>
+         <h3>Ol is a small, purely* functional, embeddable, and crossplatform dialect of Lisp.</h3>
+         <div style="display:flex; justify-content:space-between;">
+            <div>
+              <a href="https://github.com/yuriy-chumak/ol/tree/master/tests" target="_blank">
+              <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix%2Fstatus-3.0.json%3Frunner%3DLANGUAGE&label=test%20suite&version=3.0" alt="test suite"></a>
+            </div>
+            <div>
+              <a href="https://twitter.com/otus_lisp">
+                <img src="https://img.shields.io/twitter/url/https/twitter.com/otus_lisp.svg?style=social&label=Follow%20%40otus_lisp" alt="Follow us on Twitter">
+              </a>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <div>
+              <a href="https://github.com/yuriy-chumak/ol" target="_blank">
+              <img src="assets/view-github-project-page.svg" alt="View GitHub project page"></a>
+            </div>
+            <br>
+            <div>
+              <a href="https://mastodon.social/@otus_lisp">
+                <img src="https://img.shields.io/mastodon/follow/111901537687270934">
+              </a>
+            </div>
+          </div>
 
          <div>
             Issues tracker can be found directly at
              <a href="https://github.com/yuriy-chumak/ol/issues">the Issues page</a>.
          </div>
 
-         <br/>
-         <div>
-         Remote <a href="#about-terminal" style="text-decoration: none; border-bottom: 1px dashed; cursor: help;">terminal</a> session (<a href="https://webassembly.org/" target="_blank">WASM</a> support required).
-         <div id="terminal" class="terminal">
-            <noscript><b>Looks like you have disabled scripts for this page. Please enable it to continue working with.</b></noscript>
-         </div>
-<!--
-         <div id="scene">
-            <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()"></canvas>
-         </div>
--->
+        <br/>
+        <div>
+        Local terminal session (<a href="https://webassembly.org/" target="_blank">WASM</a> support required).
 
-         <div id="about-terminal" class="overlay">
-            <div class="popup">
-               <h2>About Terminal</h2>
-               <a class="close" href="javascript:history.back()">×</a>
+        <!-- terminal emulator -->
+        <div id="terminal" class="terminal" style="border: 1px solid gray;">
+          <noscript><b>Looks like you have disabled scripts for this page. Please enable it to continue working with.</b></noscript>
+        </div>
+        <script>
+          const term = new Terminal({
+            convertEol: true,
+            scrollback: 32000,
+            preventScroll: true,
+            rows: 14,
+            fontSize: 10,
+          });
+          term.open(document.getElementById("terminal"));
 
-               <p><small style="float: right">Copyright (c) 2015-2023 Yuriy Chumak</small></p>
-            </div>
-         </div>
-<!--
-         <script>
-            var about = document.getElementById('about-terminal');
+          const fitAddon = new FitAddon.FitAddon();
+          term.loadAddon(fitAddon);
+          fitAddon.fit();
+          new ResizeObserver(() => {
+            fitAddon.fit();
+          }).observe(document.getElementById("terminal"));
 
-            window.onclick = function(event) {
-               if (event.target == about) {
-                  history.back();
-               }
+          window.wasmWrite = async (strOrUint8) => term.write(strOrUint8);
+          window.wasmPrint = async (strOrUint8) => term.write(strOrUint8);
+
+          // refresh on F5
+          term.attachCustomKeyEventHandler((ev) => {
+            if (ev.type === "keydown" && ev.key === "F5") {
+              ev.preventDefault();
+              location.reload();
+              return false;
             }
-         </script>
--->
-         </div>
-         <!-- <small style="float: right;">(c)&nbsp;</small> -->
+            return true;
+          });
 
-      </header>
-      <!-- ====================================================================================== -->
-      <section id="content">
+          // handle keyboard input
+          term.paste = () => { };
+          term.onData((data) => {
+            if (data === "\x7f" || data === "\b") {
+              while (stdin.length > 0 && (stdin.at(-1) & 0xc0) === 0x80)
+                stdin.pop();
+              if (stdin.length > 0)
+                stdin.pop();
+              term.write("\b \b");
+              return;
+            }
+
+            term.write(data);
+            if (data === "\r")
+              term.write("\n");
+
+            term.paste(data);
+          });
+
+        </script>
+
+        <!-- webGL canvas -->
+        <canvas id="glcanvas" style="position: absolute; visibility: hidden; pointer-events: none;"></canvas>
+        <script>
+          const termEl = document.getElementById('terminal');
+          const canvasEl = document.getElementById('glcanvas');
+          let canvasShown = false;
+
+          function place() {
+            const rect = termEl.getBoundingClientRect();
+            canvasEl.style.left = rect.left + window.scrollX + 'px';
+            canvasEl.style.top = rect.top + window.scrollY + 'px';
+            canvasEl.style.width = rect.width + 'px';
+            canvasEl.style.height = rect.height + 'px';
+
+            canvasEl.width = Math.round(rect.width);
+            canvasEl.height = Math.round(rect.height);
+            let gl = canvasEl.getContext('webgl');
+            if (gl)
+              gl.viewport(0, 0, canvasEl.width, canvasEl.height);
+          }
+
+          place(); // immediately place
+
+          function toggleGL(show) {
+            canvasShown = show || !canvasShown;
+            if (canvasShown) {
+              place();
+              canvasEl.style.visibility = 'visible';
+              canvasEl.style.pointerEvents = 'auto';
+              termEl.style.visibility = 'hidden';
+            } else {
+              canvasEl.style.visibility = 'hidden';
+              canvasEl.style.pointerEvents = 'none';
+              termEl.style.visibility = 'visible';
+            }
+          }
+
+          window.addEventListener('resize', () => {
+            place();
+          });
+
+          window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              toggleGL();
+            }
+          }, true);
+        </script>
+
+      </div>
+
+    </header>
+    <!-- ====================================================================================== -->
+    <section id="content">
       <span>
-         {{ content }}
+        {{ content }}
       </span>
-      </section>
-      <!-- ====================================================================================== -->
-      <footer style="text-align:right">
-      </footer>
-   </div>
+    </section>
+    <!-- ====================================================================================== -->
+    <footer style="text-align:right">
+    </footer>
+  </div>
 
-   <script src="javascripts/scale.fix.js"></script>
-   <script src="javascripts/my.terminal.js"></script>
-   <script src="javascripts/my.ajaxify.js"></script>
+  <script src="javascripts/scale.fix.js"></script>
+  <script src="javascripts/my.ajaxify.js"></script>
+
+  <!-- olvm wasm -->
+  <script src="javascripts/crt.js"></script>
+  <script>
+    (async () => {
+      let repl = await preloadFile("repl");
+
+      runtime = new Cruntime();
+      WebAssembly.instantiateStreaming(fetch("./olvm.wasm", { cache: 'reload' }), runtime)
+        .then(({ instance }) => {
+          runtime.bind(instance);
+          runtime.mmap(repl.name, repl.data);
+
+          const stdin = [];
+          term.paste = (data) => {
+            stdin.push(...encoder.encode(data));
+            const lastCr = stdin.lastIndexOf(13);
+            if (lastCr !== -1)
+              runtime.pushStdin(stdin.splice(0, lastCr + 1));
+          };
+
+          let result = runtime.main("olvm.wasm", "repl", "--interactive", "--home=libraries");
+        })
+        .catch(console.error);
+    })();
+
+    function sendToTerminal(text) {
+      term.focus();
+      if (text.at(-1) != '\r')
+        text += '\r';
+      term.write(text.replace("\r", "\r\n"));
+      term.paste(text);
+    }
+
+    function attachDoitButtons(selector = 'pre > code.language-ol, pre > code.language-scheme') {
+      document.querySelectorAll(selector).forEach((code) => {
+        if (code.nextElementSibling?.classList.contains('doit')) return;
+
+        const lastNode = code.lastChild;
+        if (lastNode?.nodeType === Node.TEXT_NODE && lastNode.nodeValue.endsWith('\n')) {
+          lastNode.nodeValue = lastNode.nodeValue.slice(0, -1);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'doit';
+        btn.textContent = 'send to the terminal';
+        btn.addEventListener('click', () => {
+          sendToTerminal(code.textContent);
+        });
+
+        code.after(btn);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => attachDoitButtons());
+  </script>
  </body>
 </html>

@@ -3,12 +3,12 @@ layout: page
 title:  Summary
 categories: en
 ---
-> Any sufficiently complicated program contains an ad-hoc, informally-specified, bug-ridden, slow implementation of half of some Lisp dialect.
+> Any sufficiently complicated program contains an ad-hoc, informally-specified, bug-ridden, slow implementation of half of some Lisp.
 > <br/> <span style="float: right;">Greenspun's tenth rule</span>
 
-## ✨ Version [2.6](https://github.com/yuriy-chumak/ol/releases/tag/2.6) is out!
+## ✨ Version [3.0](https://github.com/yuriy-chumak/ol) on the way
 
-**Otus Lisp** (Ol in short) is a purely[\*](#pure) functional dialect of Lisp.
+**Otus Lisp** (Ol in short) is a purely[\*](#pure) functional dialect of Scheme (Lisp).
 
 It implements an extended subset of the R<sup>7</sup>RS Scheme
 ([PDF](https://small.r7rs.org/attachment/r7rs.pdf)), including
@@ -23,9 +23,6 @@ on various hardware architectures (intel, arm, ppc, mips, etc).
 Also, Ol is ported to the Web (in WebAssembly form) and can be
 used in Chrome, Firefox, Opera, Iceweasel, Epiphany, SeaMonkey,
 Luakit, Iceape, etc.
-
-<a href="https://twitter.com/otus_lisp"><img align="right" src="https://img.shields.io/twitter/url/https/twitter.com/otus_lisp.svg?style=social&label=Follow%20%40otus_lisp"></a></br>
-<a href="https://mastodon.social/@otus_lisp"><img align="right" src="https://img.shields.io/mastodon/follow/111901537687270934"></a></br>
 
 ### Language reference
 
@@ -105,57 +102,56 @@ You can immediately try Otus Lisp in the provided terminal on the left of this p
 
 #### Infix Notation
 
-You can use traditional math notation while coding in Ol. `(\\ )` is a shortcut for "infix-notation" macro.
+You can use traditional math notation while coding in Ol. `\\` is a shortcut for `infix-notation` macro.
 
 Try few examples:
-<pre><code id="infix1" data-language="ol">(import (math infix-notation))
+```ol
+(\\  2 + 3 * 5 - 7 )
+```
 
-(print (\\ 2 + 3 * 5 - 7))
-</code><button class="doit" onclick="doit(infix1.textContent)">send to the terminal</button></pre>
+```ol
+(\\  (2 + 3) * (5 - 7) )
+```
 
-<pre><code id="infix2" data-language="ol">(import (math infix-notation))
+```ol
+(\\  2 + sqrt(16) )
+```
 
-(print (\\ (2 + 3) * (5 - 7)))
-</code><button class="doit" onclick="doit(infix2.textContent)">send to the terminal</button></pre>
-
-<pre><code id="infix4" data-language="ol">(import (math infix-notation))
-
-(print (\\ 2 + sqrt(16)))
-</code><button class="doit" onclick="doit(infix4.textContent)">send to the terminal</button></pre>
-
-<pre><code id="infix5" data-language="ol">(import (math infix-notation))
-
-(print (\\ 7! - 2/3))
-</code><button class="doit" onclick="doit(infix5.textContent)">send to the terminal</button></pre>
+```ol
+(\\  7! - 2/3 )
+```
 
 
 ### Learn
 
-   You can immediately try Otus Lisp (ol) in the provided terminal on the left pane of this page. For example, type
-<pre><code id="sample1" data-language="ol">(+ 1 2 3 4 5 6 7 8)</code><button class="doit" onclick="doit(sample1.textContent)">send to the terminal</button></pre>
-   Pressing "send to the terminal" button you will see *36*.
+You can immediately try Otus Lisp (ol) in the provided terminal on the left pane of this page. For example, type
+```ol
+(+ 1 2 3 4 5 6 7 8)
+```
+Pressing "send to the terminal" button you will see *36*.
 
-   Or you can try more interesting example
-<pre><code id="sample2" data-language="ol">(fold * 1 (iota 99 1 1))</code><button class="doit" onclick="doit(sample2.textContent)">send to the terminal</button></pre>
+Or you can try more interesting example
+```ol
+(fold * 1 (iota 99 1 1))
+```
 which is another way of
-<pre><code id="sample3" data-language="ol">(let factorial ((n 99))
-   (if (= n 0)
-      1
-      (* n (factorial (- n 1)))))</code><button class="doit" onclick="doit(sample3.textContent)">send to the terminal</button></pre>
-
-   This will produce factorial of 99 (99!) for you
-<pre><code>> (let factorial ((n 99))
+```ol
+(let factorial ((n 99))
    (if (= n 0)
       1
       (* n (factorial (- n 1)))))
-933262154439441526816992388562667004
-907159682643816214685929638952175999
-932299156089414639761565182862536979
-208272237582511852109168640000000000
-000000000000
+```
 
->
-</code></pre>
+This will produce factorial of 99 (99!) for you like next:
+```
+> (let factorial ((n 99))
+   (if (= n 0)
+      1
+      (* n (factorial (- n 1)))))
+9332621544394415268169923885626670049071596826438162
+1468592963895217599993229915608941463976156518286253
+6979208272237582511852109168640000000000000000000000
+```
 
    And a bit more complex example: how about Pi? I mean the calculation of the first 200 digits of Pi?
    Please be patient - on slower PCs this may take some time.
