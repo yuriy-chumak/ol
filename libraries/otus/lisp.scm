@@ -33,6 +33,7 @@
 
 
       (exports (lib system))
+      (exports (math infix-notation))
 
       ; extended ol functions
       ; universal for lists, vectors and strings
@@ -67,6 +68,7 @@
       (owl math)
 
       (lib system)
+      (math infix-notation)
 
       (scheme vector)
       (scheme bytevector)
