@@ -126,6 +126,7 @@ Latest stable release is **[2.7](../../tree/2.7)**.
 Version **3.0** under active development in the master branch.
 
 ### 3.0 changes
+* 💬 (math infix-notation) now is a part of ol language, no need to do the import,
 * ❗ Keep high-level backward compatibility as much as possible - all tests (language, ffi, rosettacode, reference) should work without changes,
 * 🛠 Internal VM codes largerly changed and extended with second code set (16-bit codes),
   * 🛠 No more "256 args" function limitation (65536 *should be enough for everyone*),
@@ -202,9 +203,10 @@ Some additional libraries can be installed using 'kiss' package manager. Instruc
          change `ol` to `ol - --port 8080` to use the custom port.
 
    1. Q. I'm lost in prefix math notation, can you help me?  
-      A. Ol has a special math library that provides **infix math** notation. Use the `(math infix-notation)` library.  
+      A. Ol includes a specialized library that supports infix math notation. You can find more details and examples in [infix-notation.md](doc/reference/infix-notation.md).
       ```scheme
-      > (import (math infix-notation))
+      ; ol 3.0 includes the library into core language,
+      ; so no "(import (math infix-notation))" is required. just use
       > (print (infix-notation
          1 + 2 * 3 - sqrt(4)
       ))
@@ -277,6 +279,7 @@ The most important differences are:
 * srfi-16 - `case-lambda`, builtin
 * srfi-71 - `(let* ((a b (values..`, builtin
 * srfi-87 - `<=` in `case`, builtin
+* ...
 
 
 BUILD / RUN / INSTALL
@@ -336,13 +339,15 @@ You can find working Ol examples at:
 
 Additionally,
 * "LogicWire" and "Digital rain" examples demonstrates native libraries direct usage (the [OpenGL](http://www.opengl.org/)):
-  * (LogicWire)[../../tree/master/examples/LogicWire] ([idea source](https://realhet.wordpress.com/2015/09/02/bitmap-logic-simulator/))
-    <img src="https://raw.githubusercontent.com/yuriy-chumak/ol/master/doc/img/2023-04-10-21-47.gif" width="50%" height="50%">
-  * (Matrix)[../../tree/master/examples/Matrix]
+  * [LogicWire](../../tree/master/examples/LogicWire) ([idea source](https://realhet.wordpress.com/2015/09/02/bitmap-logic-simulator/))  
+    <img src="https://raw.githubusercontent.com/yuriy-chumak/ol/master/doc/img/2023-04-10-21-47.gif" width="30%" height="30%">
+
+  * [Matrix](../../tree/master/examples/Matrix)  
     !["digital rain" screenshot](https://raw.githubusercontent.com/yuriy-chumak/ol/gh-pages/assets/ol/digital-rain.png)
 
-* "Pacman" sample demonstrates embedding Ol scripts in native "C" code - https://github.com/yuriy-chumak/ol/tree/master/examples/pacman  
-  !["pacman" screenshot](https://raw.githubusercontent.com/yuriy-chumak/ol/gh-pages/assets/ol/pacman.png)
+* "Pacman" sample demonstrates embedding Ol scripts in native "C" code
+  * ["pacman" sources](https://github.com/yuriy-chumak/ol/tree/master/examples/pacman)  
+    !["pacman" screenshot](https://raw.githubusercontent.com/yuriy-chumak/ol/gh-pages/assets/ol/pacman.png)
 
 * "Newton dynamics" sample demonstrates extended native libraries usage (the [newton-dynamics](http://newtondynamics.com), physical simulation engine) with callbacks (C to Lisp automatic translation) - https://github.com/yuriy-chumak/ol/tree/master/examples/Newton.
 You should have compiled [newton-dynamics.so](https://github.com/MADEAPPS/newton-dynamics) core library.  
