@@ -1,0 +1,87 @@
+#!/bin/bash
+[[ $# -ne 2 ]] && exit 1
+
+SYS_FILE="$1"
+GLOSSARY_FILE="$2"
+
+count_trailing_nl() {
+  local s="$1"
+  local n=0
+  while [[ -n "$s" && "${s: -1}" == $'\n' ]]; do
+    ((n++))
+    s="${s:0:-1}"
+  done
+  printf '%d' "$n"
+}
+
+strip_trailing_nl() {
+  local s="$1"
+  while [[ -n "$s" && "${s: -1}" == $'\n' ]]; do
+    s="${s:0:-1}"
+  done
+  printf '%s' "$s"
+}
+
+translate_chunk() {
+  local chunk="$1"
+  local trailing_nl payload resp raw_out out i
+
+  trailing_nl=$(count_trailing_nl "$chunk")
+
+  payload=$(jq -n \
+    --arg model "translategemma:12b" \
+    --rawfile sys "$SYS_FILE" \
+    --rawfile glossary "$GLOSSARY_FILE" \
+    --arg usr "$chunk" \
+    '{
+      model: $model,
+      messages: [
+        {
+          role: "system",
+          content: ($sys + "\n\nGlossary / Terminology mapping:\n" + $glossary)
+        },
+        {
+          role: "user",
+          content: $usr
+        }
+      ],
+      options: {
+        temperature: 0,
+        num_ctx: 16384
+      },
+      stream: false,
+      keep_alive: "20m"
+    }') || return 1
+
+  resp=$(curl -sf -X POST http://localhost:11434/api/chat \
+    -H "Content-Type: application/json" \
+    -d "$payload") || return 1
+
+  raw_out=$(printf '%s' "$resp" | jq -r '.message.content // empty')
+  [[ -z "$raw_out" ]] && return 1
+
+  out=$(strip_trailing_nl "$raw_out")
+  printf '%s' "$out"
+  for ((i = 0; i < trailing_nl; i++)); do
+    printf '\n'
+  done
+}
+
+chunk=""
+in_fence=0
+
+while IFS= read -r line || [[ -n "$line" ]]; do
+  if [[ "$line" =~ ^[[:space:]]*\`\`\` ]]; then
+    ((in_fence = !in_fence))
+    chunk+="$line"$'\n'
+  elif ((in_fence == 0)) && [[ "$line" =~ ^##?[[:space:]] ]] && [[ -n "$chunk" ]]; then
+    translate_chunk "$chunk" || exit 1
+    chunk="$line"$'\n'
+  else
+    chunk+="$line"$'\n'
+  fi
+done
+
+if [[ -n "$chunk" ]]; then
+  translate_chunk "$chunk" || exit 1
+fi
