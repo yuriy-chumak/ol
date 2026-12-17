@@ -71,7 +71,18 @@ endif
 .SILENT: language-tests
 language-tests: olvm-binaries
 language-tests: RUNNER=LANGUAGE
-language-tests: $(wildcard tests/*.scm) $(wildcard tests/*.bin) $(wildcard tests/vm16/*.scm)
+language-tests: $(wildcard tests/*.scm) $(wildcard tests/*.bin)
+	echo " "
+	echo "# $(RUNNER) TESTS"
+	FAILMARK=$(shell mktemp -u tmp/do.$(RUNNER).XXXXXXXXX) \
+	BACKEND_URL=$(BACKEND_URL) RUNNER=$(RUNNER) SESSION=$(SESSION) VERSION=$(VERSION) \
+	TESTS="$^" EXECUTABLE=olvm $(MAKE) tests
+
+# ------ vm16 tests ---------------------------------------
+.SILENT: vm16-tests
+vm16-tests: olvm-binaries
+vm16-tests: RUNNER=VM16
+vm16-tests: $(shell ls -1 tests/vm16/*.scm | sort -V)
 	echo " "
 	echo "# $(RUNNER) TESTS"
 	FAILMARK=$(shell mktemp -u tmp/do.$(RUNNER).XXXXXXXXX) \

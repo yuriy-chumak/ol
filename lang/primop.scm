@@ -8,7 +8,7 @@
       ;; primop-argc
       *special-forms*
       special-bind-primop? variable-input-arity?
-      multiple-return-variable-primop? opcode-arity-ok? opcode-arity-ok-2?)
+      multiple-return-values? opcode-arity-ok? opcode-arity-ok-2?)
 
    (import
       (scheme core) (src vm)
@@ -68,8 +68,8 @@
       (define (variable-input-arity? op)
          (has? variable-input-arity-primops op))
 
-      (define (multiple-return-variable-primop? op)
-         (has? multiple-return-variable-primops op))
+      (define (multiple-return-values? op)
+         (has? multiple-return-values-primops op))
 
       ;; primops = (#(name opcode in-args|#f out-args|#f wrapper-fn|#f) ...)
 

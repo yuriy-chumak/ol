@@ -3111,15 +3111,15 @@ mainloop:;
 		FFRIGHTQ  = 32, // if ff leaf right?
 
 	// ALU
-		ADDITION       = 38,
-		DIVISION       = 26,
-		MULTIPLICATION = 39,
-		SUBTRACTION    = 40,
-		BINARY_AND     = 55,
-		BINARY_IOR     = 56,
-		BINARY_XOR     = 57,
-		SHIFT_RIGHT    = 58,
-		SHIFT_LEFT     = 59,
+		ADDITION       = 046, // 38
+		DIVISION       = 032, // 26
+		MULTIPLICATION = 047, // 39
+		SUBTRACTION    = 050, // 40
+		BINARY_AND     = 067, // 55
+		BINARY_IOR     = 070, // 56
+		BINARY_XOR     = 071, // 57
+		SHIFT_RIGHT    = 072, // 58
+		SHIFT_LEFT     = 073, // 59
 
 	// deprecated
 		CLOCK = 61, // todo: remove and change to SYSCALL_GETTIMEOFDATE
@@ -3217,7 +3217,6 @@ loop:;
 #endif
 
 	switch (op = *ip++) {
-	// switch ((op = *ip++) & 0x3F) {
 	/*! #### JIT
 	 * Reserved for feature use.
 	 *
@@ -3994,7 +3993,7 @@ loop:;
 			A3 = IFALSE;
 		ip += 4; break; }
 
-	// --- eq? -------------------
+	// --- eq? ------------------------
 	#define EQQ(a0, a1, a2, n) {\
 		reg[a2] = (reg[a0] == reg[a1]) ? ITRUE : IFALSE;\
 		ip += n; break; }
@@ -4008,10 +4007,10 @@ loop:;
 			word w0 = wp(0);
 			word w1 = wp(1);
 			word w2 = wp(2);  MNRUP(w2);
-			EQQ(w0, w1, w2, 6)
+			EQQ(w0, w1, w2, 3*2)
 	}
 
-	// --- less? -------------------
+	// --- less? ----------------------
 	#define LESSQ(a0, a1, a2, n) {\
 		reg[a2] = is_value(reg[a0])\
 			? is_value(reg[a1])    /* imm < alloc */ \
@@ -4035,10 +4034,11 @@ loop:;
 			word w0 = wp(0);
 			word w1 = wp(1);
 			word w2 = wp(2);  MNRUP(w2)
-			LESSQ(w0, w1, w2, 6)
+			LESSQ(w0, w1, w2, 3*2)
 	}
 
 	// АЛУ (арифметическо-логическое устройство)
+	// --- vm:add ---------------------
 	#define ADDITION(a0, a1, a2, a3, n) {\
 		word r = value(reg[a0]) + value(reg[a1]);\
 		reg[a2] = I(r & VMAX);\
@@ -4059,6 +4059,7 @@ loop:;
 			ADDITION(w0, w1, w2, w3, 4*2)
 	}
 
+	// --- vm:sub ---------------------
 	#define SUBTRACTION(a0, a1, a2, a3, n) {\
 		word r = (value(reg[a0]) | HIGHBIT) - value(reg[a1]);\
 		reg[a2] = I(r & VMAX);\
@@ -4079,6 +4080,7 @@ loop:;
 			SUBTRACTION(w0, w1, w2, w3, 4*2)
 	}
 
+	// --- vm:mul ---------------------
 	#define MULTIPLICATION(a0, a1, a2, a3, n) {\
 		big_t r = (big_t) value(reg[a0]) * (big_t) value(reg[a1]);\
 		reg[a2] = I(r & VMAX);\
@@ -4099,6 +4101,7 @@ loop:;
 			MULTIPLICATION(w0, w1, w2, w3, 4*2)
 	}
 
+	// --- vm:div ---------------------
 	// vm:div ah al b  qh ql r, b != 0, int64(32) / int32(16) -> int64(32), as enums
 	// http://stackoverflow.com/questions/7070346/c-best-way-to-get-integer-division-and-remainder
 	#define DIVISION(a0, a1, a2, a3, a4, a5, n) {\
@@ -4132,16 +4135,56 @@ loop:;
 			DIVISION(w0, w1, w2, w3, w4, w5, 6*2)
 	}
 
+	// --- vm:and ---------------------
+	#define BINARY_AND(a0, a1, a2, n) {\
+		reg[a2] = (reg[a0] & reg[a1]);\
+		ip += n; break; }
+	{
+		case BINARY_AND:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			BINARY_AND(a0, a1, a2, 3)
+		case BINARY_AND+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);
+			BINARY_AND(w0, w1, w2, 3*2)
+	}
 
-	case BINARY_AND: // vm:and a b r, prechecked
-		A2 = (A0 & A1); // let's keep type of A0
-		ip += 3; break;
-	case BINARY_IOR: // vm:ior a b r, prechecked
-		A2 = (A0 | A1);
-		ip += 3; break;
-	case BINARY_XOR: // vm:xor a b r, prechecked
-		A2 = (A0 ^ (A1 & (VMAX << VPOS))); // inherit a's type info
-		ip += 3; break;
+	// --- vm:and ---------------------
+	#define BINARY_IOR(a0, a1, a2, n) {\
+		reg[a2] = (reg[a0] | reg[a1]);\
+		ip += n; break; }
+	{
+		case BINARY_IOR:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			BINARY_IOR(a0, a1, a2, 3)
+		case BINARY_IOR+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);
+			BINARY_IOR(w0, w1, w2, 3*2)
+	}
+
+	// --- vm:xor ---------------------
+	#define BINARY_XOR(a0, a1, a2, n) {\
+		reg[a2] = (reg[a0] ^ (reg[a1] & (VMAX << VPOS))); /* inherit a's type info */\
+		ip += n; break; }
+	{
+		case BINARY_XOR:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			BINARY_XOR(a0, a1, a2, 3)
+		case BINARY_XOR+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);
+			BINARY_XOR(w0, w1, w2, 3*2)
+	}
 
 	case SHIFT_RIGHT: { // vm:shr a b hi lo
 		big_t r = ((big_t) value(A0)) << (VBITS - value(A1));

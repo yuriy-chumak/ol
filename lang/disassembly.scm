@@ -137,14 +137,14 @@
                      (17 (DIS 1 "ARITY-ERROR"))
 
 
-                     (38 (DIS 5 "ADD"))
-                     (40 (DIS 5 "SUB"))
-                     (26 (DIS 7 "DIV"))
-                     (39 (DIS 5 "MUL"))
+                     (#o46 (D "ADD" 5))     (#o146 (D "WADD" 9))
+                     (#o50 (D "SUB" 5))     (#o150 (D "WSUB" 9))
+                     (#o32 (D "DIV" 7))     (#o132 (D "WDIV" 13))
+                     (#o47 (D "MUL" 5))     (#o147 (D "WMUL" 9))
 
-                     (55 (DIS 4 "AND"))
-                     (56 (DIS 4 "IOR"))
-                     (57 (DIS 4 "XOR"))
+                     (#o67 (D "AND" 4))     (#o167 (D "WAND" 7))
+                     (#o70 (D "IOR" 4))     (#o170 (D "WIOR" 7))
+                     (#o71 (D "XOR" 4))     (#o171 (D "WXOR" 7))
                      (58 (DIS 5 "SHR"))
                      (59 (DIS 5 "SHL"))
 

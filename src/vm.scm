@@ -17,7 +17,7 @@
       vm:run vm:mcp ; internal commands, don't act as primop
 
       *primops* ; global list of primitive operations with parameters
-      multiple-return-variable-primops
+      multiple-return-values-primops
       variable-input-arity-primops special-bind-primops
 
       ; low level (assembly) commands
@@ -285,7 +285,7 @@
 
       ;; fixme: handle multiple return value primops sanely (now a list)
       ; для этих команд НЕ вставляется аргументом длина списка команд
-      (setq multiple-return-variable-primops (list
+      (setq multiple-return-values-primops (list
          (opcode 'ff-apply)
          (opcode 'vm:add)
          (opcode 'vm:mul)

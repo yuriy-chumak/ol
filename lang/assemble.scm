@@ -221,7 +221,7 @@
                   ; returning one argument
                   ((eq? (type to) type-value+)
                      ;; (print "'prim op args to: " op ", " args ", " to)
-                     (unless (memq op '(51 52 53 15 36 47 54 44)) ; TEMP, just not a CONS, CAR, CDR, TYPE, SIZE, REF, eq? (they are implemented)
+                     (unless (memq op '(51 52 53 15 36 47 54 44 55 56 57)) ; TEMP
                         (unless (all reg8 args) (runtime-error "PRIM16" args))
                         (unless (reg8 to) (runtime-error "PRIM16" to)))
 
@@ -240,16 +240,20 @@
                         (fail (list "Bad opcode arity for" (primop-name op) (length args) 1))))
                   ; returning multiple arguments
                   ((list? to)
-                     (unless (all reg8 args) (runtime-error "PRIM16" args))
-                     (unless (all reg8 to) (runtime-error "PRIM16" to))
-
                      (if (opcode-arity-ok? op (length args) (length to))
-                        (if (multiple-return-variable-primop? op)
-                           (cons op
-                              (append args ; (map reg args)
-                                 ; <- nargs implicit, FIXME check nargs opcode too
-                                 (append to ; (map reg to)
+                        (if (multiple-return-values? op)
+                           (if (all reg8 (append args to))
+                              (cons op
+                                 (append args
+                                    (append to
+                                       (assemble more fail))))
+                              (cons (+ op 64) ;; wide opcode
+                                 (append (foldr (lambda (x tl)
+                                                   (cons* (LO x) (HI x) tl))
+                                             #n (append args to))
                                     (assemble more fail))))
+                        else
+                           ;; (runtime-error "PRIM16/multiple-values" args)
                            (cons op
                               (append args ; (map reg args)
                                  (cons (length to)          ; <- prefix with output arity
