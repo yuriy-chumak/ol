@@ -3060,21 +3060,21 @@ mainloop:;
 		VMDEREF = 25,
 
 	// 
-		CONS  = 063,  // (cons .)
+		CONS  = 063,  // (cons a b)
 
-		TYPE  = 017,  // (type .), return type of the object
-		SIZE  = 044,  // (size .), return size of the object
+		TYPE  = 017,  // (type o), return type of the object
+		SIZE  = 044,  // (size o), return size of the object
 
-		CAR   = 064,  // (car .), return car of the pair
-		CDR   = 065,  // (cdr .), return cdr of the pair
-		REF   = 47,
+		CAR   = 064,  // (car p), return car of the pair p
+		CDR   = 065,  // (cdr p), return cdr of the pair p
+		REF   = 057,  // (ref a n), return n-th element of a
 
 	// ?
 		SETREF  = 49,
 		SETREFE = 11, // set-ref!
 
 		// ?
-		EQQ   = 54, // eq?
+		EQQ   = 066, // eq?
 		LESSQ = 44, // less?
 
 		// floating point math
@@ -3994,26 +3994,49 @@ loop:;
 			A3 = IFALSE;
 		ip += 4; break; }
 
-	case EQQ: // (eq? a b)
-		A2 = (A0 == A1) ? ITRUE : IFALSE;
-		ip += 3; break;
+	// --- eq? -------------------
+	#define EQQ(a0, a1, a2, n) {\
+		reg[a2] = (reg[a0] == reg[a1]) ? ITRUE : IFALSE;\
+		ip += n; break; }
+	{
+		case EQQ:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			EQQ(a0, a1, a2, 3)
+		case EQQ+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);  MNRUP(w2);
+			EQQ(w0, w1, w2, 6)
+	}
 
-	case LESSQ: { // (less? a b)
-		word a = A0;
-		word b = A1;
-
-		A2 = is_value(a)
-			? is_value(b)    // imm < alloc
-				? a < b
-					? ITRUE
-					: IFALSE
-				: ITRUE
-			: is_value(b)    // alloc > imm
-				? IFALSE
-				: a < b
-					? ITRUE
-					: IFALSE;
-		ip += 3; break; }
+	// --- less? -------------------
+	#define LESSQ(a0, a1, a2, n) {\
+		reg[a2] = is_value(reg[a0])\
+			? is_value(reg[a1])    /* imm < alloc */ \
+				? reg[a0] < reg[a1]\
+					? ITRUE\
+					: IFALSE\
+				: ITRUE\
+			: is_value(reg[a1])    /* alloc > imm */ \
+				? IFALSE\
+				: reg[a0] < reg[a1]\
+					? ITRUE\
+					: IFALSE;\
+		ip += n; break; }
+	{
+		case LESSQ:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			LESSQ(a0, a1, a2, 3)
+		case LESSQ+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);  MNRUP(w2)
+			LESSQ(w0, w1, w2, 6)
+	}
 
 	// АЛУ (арифметическо-логическое устройство)
 	case ADDITION: { // vm:add a b  r o, types prechecked, signs ignored, assume fixnumbits+1 fits to machine word

@@ -73,7 +73,8 @@
                      (#o44 (D "SIZE" 3))    (#o144 (D "WSIZE" 5))
 
                      (#o2  (D "GOTO" 3))    (#o102 (D "WGOTO" 5))
-                     (#o3  (D "CLOS" (+ (lref src 2) 4)))    (#o103(D "WCLOS" (+ (wlen src 2) 6)))
+                     (#o3  (D "CLOS" (+ (lref src 2) 4)))
+                     (#o103(D "WCLOS" (+ (wlen src 2) 6)))
 
                      (#o4  (D (case (cadr src)
                                  (0 "BF") (1 "BT")
@@ -89,9 +90,8 @@
                      (#o6  (D "BNA" 4))
                      (#o7  (D "BNAV" 4))
 
-
-                     (54 (DIS 4 "EQ?"))
-                     (44 (DIS 4 "LESS?"))
+                     (#o66 (D "EQ?" 4))     (#o166 (D "WEQ?" 7))
+                     (#o54 (D "LESS?" 4))   (#o154 (D "WLESS?" 7))
 
                      (#o14 (D (case (cadr src)
                                     (0 "LDF") (1 "LDT")
