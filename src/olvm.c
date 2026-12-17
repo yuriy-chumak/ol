@@ -3065,8 +3065,8 @@ mainloop:;
 		TYPE  = 15,
 		SIZE  = 36,
 
-		CAR   = 52,
-		CDR   = 53,
+		CAR   = 064,  // return car of the pair
+		CDR   = 065,  // return cdr of the pair
 		REF   = 47,
 
 	// ?
@@ -3856,6 +3856,7 @@ loop:;
 
     /*! #### CAR p r
      * Store the `car` of the pair from register `p` into register `r`
+	 * fast version of (ref a 1)
      */
 	#define CAR(a0, a1, n) {\
 		word T = reg[a0];\
@@ -3873,12 +3874,24 @@ loop:;
 			CAR(w0, w1, 4)
 	}
 
-	// speed version of (ref a 2)
-	case CDR: {  // cdr a -> r
-		word T = A0;
-		ASSERT(CHECKCDR(T), CDR, T);
-		A1 = cdr(T);//((word*)T)[2];
-		ip += 2; break;
+    /*! #### CAR p r
+     * Store the `cdr` of the pair from register `p` into register `r`
+	 * fast version of (ref a 2)
+     */
+	#define CDR(a0, a1, n) {\
+		word T = reg[a0];\
+		ASSERT(CHECKCAR(T), CAR, T); \
+		reg[a1] = cdr(T);\
+		ip += n; break; }
+	{
+		case CDR:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			CDR(a0, a1, 2)
+		case CDR+64:
+			word w0 = wp(0);
+			word w1 = wp(1);  MNRUP(a1);
+			CDR(w0, w1, 4)
 	}
 
 	// general (ref a n)
