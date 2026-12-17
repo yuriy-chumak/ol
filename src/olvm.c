@@ -3905,29 +3905,45 @@ loop:;
 	// general (ref a n)
 	// works with objects and blobs both
 	// objects referenced from 1, blobs from 0
-	case REF: {  // ref t o -> r
-		word *p = (word *) A0;
-		if (is_reference(p) && is_enum(A1)) {
-			if (is_rawstream(p)) {
-				word size = rawstream_size(p);
-				word pos = is_enump (A1) ? (value(A1)) : (size - value(A1));
-				if (pos < size) // blobs are indexed from 0
-					A2 = I(((unsigned char *) p)[pos+W]);
-				else
-					A2 = IFALSE;
+	{
+		word a0, a1, a2;
+		REF: {
+			word *p = (word *) reg[a0];
+			if (is_reference(p) && is_enum(reg[a1])) {
+				if (is_rawstream(p)) {
+					word size = rawstream_size(p);
+					word pos = is_enump (reg[a1]) ? (value(reg[a1])) : (size - value(reg[a1]));
+					if (pos < size)        // blobs are indexed from 0
+						reg[a2] = I(((unsigned char *) p)[pos+W]);
+					else
+						reg[a2] = IFALSE;
+				}
+				else {
+					word size = object_size(p);
+					word pos = is_enump (reg[a1]) ? (value(reg[a1])) : (size - value(reg[a1]));
+					if (pos && pos < size) // objects are indexed from 1
+						reg[a2] = p[pos];
+					else
+						reg[a2] = IFALSE;
+				}
 			}
-			else {
-				word size = object_size(p);
-				word pos = is_enump (A1) ? (value(A1)) : (size - value(A1));
-				if (pos && pos < size) // objects are indexed from 1
-					A2 = p[pos];
-				else
-					A2 = IFALSE;
-			}
+			else
+				reg[a2] = IFALSE;
+			break;
 		}
-		else
-			A2 = IFALSE;
-		ip += 3; break;
+
+		case REF:
+			a0 = ip[0];
+			a1 = ip[1];
+			a2 = ip[2];
+			ip += 3;
+			goto REF;
+		case REF+64:
+			a0 = wp(0);
+			a1 = wp(1);
+			a2 = wp(2);  MNRUP(a2);
+			ip += 6;
+			goto REF;
 	}
 
 	// if position out of bounds will return unchanged object
