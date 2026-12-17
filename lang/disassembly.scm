@@ -62,13 +62,13 @@
                   (case (car src)
                      (#o0  (DIS 1 "ERROR"))
 
-                     (24 (DIS 2 "RET"))     (#o130 (D "WRET" 3))
+                     (#o30 (D "RET" 2))     (#o130 (D "WRET" 3))
                      
                      (27 (DIS 6 "MCP"))
                      (50 (DIS 3 "RUN"))
 
-                     (51 (DIS 4 "CONS"))    (#o163 (D "WCONS" 7))
-                     (15 (DIS 3 "TYPE"))
+                     (#o63 (D "CONS" 4))    (#o163 (D "WCONS" 7))
+                     (#o17 (D "TYPE" 3))    (#o117 (D "WTYPE" 5))
                      (36 (DIS 3 "SIZE"))
 
                      (#o2  (D "GOTO" 3))    (#o102 (D "WGOTO" 5))
@@ -106,7 +106,7 @@
                      (#o15 (D "LD8" 3))     (#o115 (D "WLD8" 4))
 
                      (#o64 (D "CAR" 3))     (#o164 (D "WCAR" 5))
-                     (53 (DIS 3 "CDR"))
+                     (#o65 (D "CDR" 3))     (#o165 (D "WCDR" 5))
                      (47 (DIS 4 "REF"))
 
                      (#o1  (D "REFI" 4))    (#o101 (D "WREFI" 7))

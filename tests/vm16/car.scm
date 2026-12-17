@@ -1,18 +1,14 @@
 #!/usr/bin/env ol
 
-(define-macro CAR16 (lambda (n)
-   `(let* (
-         ,@(map (lambda (i)
-               '(x (car l)))
-            (iota n))
-         (y (car l)))
-      y)
+(define-macro CAR16 (lambda ()
+   (define (name i)
+      (string->symbol (string-append "a" (number->string i))))
+   `(lambda ,(map name (iota 253))
+      (car a252))
 ))
 
-(define f (lambda (l)
-   (CAR16 251)
-))
+(define f (CAR16))
 
 ,d f
 (print "---------------------")
-(print (f '(42)))
+(print (apply f (append (iota 252) (list '(42)))))

@@ -1,14 +1,19 @@
 #!/usr/bin/env ol
 
-(define-macro BT (lambda (n)
-   `(list
-      ,@(map (lambda (i)
-            `(if (eq? q #t) q 44))
-         (iota n)))
+; r3 = продолжение, a0..a252 занимают r4..r256
+(define-macro BT16 (lambda ()
+   (define (name i)
+      (string->symbol (string-append "a" (number->string i))))
+   `(lambda ,(map name (iota 253))
+      (if (eq? a252 #t) a0 a1))   ; BT/16, проверяет r256
 ))
 
-(define q 42)
-(define f (lambda args
-   (BT 300)
-))
-(print (f))
+(define f (BT16))
+
+(define (args value)
+   (append (iota 252) (list value)))
+
+,d f
+(print "-----------------")
+(print (apply f (args #true)))
+(print (apply f (args 42)))

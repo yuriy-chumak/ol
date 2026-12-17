@@ -3060,13 +3060,13 @@ mainloop:;
 		VMDEREF = 25,
 
 	// 
-		CONS  = 51,
+		CONS  = 063,  // (cons .)
 
-		TYPE  = 15,
+		TYPE  = 017,  // (type .), return type of the object
 		SIZE  = 36,
 
-		CAR   = 064,  // return car of the pair
-		CDR   = 065,  // return cdr of the pair
+		CAR   = 064,  // (car .), return car of the pair
+		CDR   = 065,  // (cdr .), return cdr of the pair
 		REF   = 47,
 
 	// ?

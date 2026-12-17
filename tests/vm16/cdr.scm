@@ -1,19 +1,15 @@
 #!/usr/bin/env ol
 
-(define-macro CDR16 (lambda (n)
-   `(let* (
-         ,@(map (lambda (i)
-               '(x (cdr l)))
-            (iota n))
-         (y (cdr l))
-         (z (cdr y)))
-      z)
+; r3 = продолжение, a0..a252 занимают r4..r256
+(define-macro CDR16 (lambda ()
+   (define (name i)
+      (string->symbol (string-append "a" (number->string i))))
+   `(lambda ,(map name (iota 253))
+      (cdr a252))   ; CDR/16: читает r256, пишет r257
 ))
 
-(define f (lambda (l)
-   (CDR16 251)
-))
+(define f (CDR16))
 
 ,d f
 (print "---------------------")
-(print (f '(1 2 3)))
+(print (apply f (append (iota 252) (list '(1 2 3)))))

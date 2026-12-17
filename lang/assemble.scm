@@ -221,7 +221,7 @@
                   ; returning one argument
                   ((eq? (type to) type-value+)
                      ;; (print "'prim op args to: " op ", " args ", " to)
-                     (unless (memq op '(51)) ; TEMP, just not a CONS (because CONS already implemented)
+                     (unless (memq op '(51 52 53 15)) ; TEMP, just not a CONS, CAR, CDR, TYPE (they are implemented)
                         (unless (all reg8 args) (runtime-error "PRIM16" args))
                         (unless (reg8 to) (runtime-error "PRIM16" to)))
 
