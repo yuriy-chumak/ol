@@ -136,6 +136,8 @@
                      (#o27 (D "FF-APPLY" 6))
                      (17 (DIS 1 "ARITY-ERROR"))
 
+                     (#o126 (D "WVECTOR-APPLY" (+ (wlen src 3) 4)))
+
 
                      (#o46 (D "ADD" 5))     (#o146 (D "WADD" 9))
                      (#o50 (D "SUB" 5))     (#o150 (D "WSUB" 9))
@@ -161,7 +163,7 @@
 
                      (63 (DIS (+ (cadr src) 3) "SYSCALL"))
 
-                     (28 (DIS 2 "VERSION"))
+                     (#o34 (D "VERSION" 2)) (#o134 (D "WVERSION" 3))
                      (29 (DIS 2 "FEATURES"))
                      (30 (DIS 2 "VMAX"))
                      (31 (DIS 2 "VSIZE"))

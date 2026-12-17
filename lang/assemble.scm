@@ -221,7 +221,7 @@
                   ; returning one argument
                   ((eq? (type to) type-value+)
                      ;; (print "'prim op args to: " op ", " args ", " to)
-                     (unless (memq op '(51 52 53 15 36 47 54 44 55 56 57 58 59)) ; TEMP
+                     (unless (memq op '(51 52 53 15 36 47 54 44 55 56 57 58 59 28)) ; TEMP
                         (unless (all reg8 args) (runtime-error "PRIM16" args))
                         (unless (reg8 to) (runtime-error "PRIM16" to)))
 
@@ -252,13 +252,18 @@
                                                    (cons* (LO x) (HI x) tl))
                                              #n (append args to))
                                     (assemble more fail))))
-                        else
-                           ;; (runtime-error "PRIM16/multiple-values" args)
-                           (cons op
-                              (append args ; (map reg args)
-                                 (cons (length to)          ; <- prefix with output arity
-                                    (append to ; (map reg to)
-                                       (assemble more fail))))))
+                        else ; vector-apply, assert (length args) == 1
+                           (if (all reg8 (append args to))
+                              (cons op
+                                 (append args
+                                    (append (cons (length to) to)
+                                       (assemble more fail))))
+                              (cons (+ op 64) ;; wide opcode
+                                 (append (foldr (lambda (x tl)
+                                                   (cons* (LO x) (HI x) tl))
+                                             #n (append args (list (length to)) to))
+                                    (assemble more fail)))))
+                     else ; arity fail
                         (fail (list "Bad opcode arity for " (primop-name op) (length args) (length to)))))
                   (else
                      (fail (list "Bad case of primop in assemble: " (primop-name op))))))

@@ -2661,8 +2661,11 @@ word get(word *ff, word key, word def, jmp_buf ret)
 #define MNR1(ax) if (unlikely(ax >= ol->mnr)) {\
 	ol->mnr = grow64(ax);\
 }
-#define MNR2(ax,ay) if (unlikely(ax >= ol->mnr && ay >= ol->mnr)) {\
+#define MNR2(ax,ay) if (unlikely(ax >= ol->mnr || ay >= ol->mnr)) {\
 	ol->mnr = grow64(max(ax, ay));\
+}
+#define MNR3(ax,ay,az) if (unlikely(ax >= ol->mnr || ay >= ol->mnr || az >= ol->mnr)) {\
+	ol->mnr = grow64(max(max(ax, ay), az));\
 }
 #define MNR_MACRO(_1, _2, _3, NAME, ...) NAME
 // TODO: rename
@@ -4228,12 +4231,21 @@ loop:;
 			SHIFT_LEFT(w0, w1, w2, w3, 4*2)
 	}
 
+	// --- vm:version -----------------
+	#define VMVERSION(a0, n) {\
+		reg[a0] = (word) cons(\
+				new_string(__OLVM_NAME__,    sizeof(__OLVM_NAME__) - 1),\
+				new_string(__OLVM_VERSION__, sizeof(__OLVM_VERSION__) - 1));\
+		ip += n; break; }
+	{
+		case 28:
+			word a0 = ip[0];
+			VMVERSION(a0, 1)
+		case 28+64:
+			word w0 = wp(0);
+			VMVERSION(w0, 1*2)
+	}
 
-	case 28: // (vm:version)
-		A0 = (word) cons(
-				new_string(__OLVM_NAME__,    sizeof(__OLVM_NAME__) - 1),
-				new_string(__OLVM_VERSION__, sizeof(__OLVM_VERSION__) - 1));
-		ip += 1; break;
 	case 29: // (vm:features)
 		A0 = I(0
 		// general build options
@@ -4301,18 +4313,30 @@ loop:;
 		A0 = I(VBITS);
 		ip += 1; break;
 
-	// bind vector to registers
-	case VECTORAPPLY: { /* bind <vector > <n> <r0> .. <rn> */
-		word *vector = (word *) reg[*ip++];
-		CHECK(is_reference(vector), vector, I(10101));
+	// --- vector-apply ---------------
+	// bind vector to registers, <vector> <n> <r0> .. <rn>
+	{
+		case VECTORAPPLY: {
+			word *vector = (word *) reg[*ip++];
+			CHECK(is_reference(vector), vector, I(10101));
 
-		word pos = 1, n = *ip++;
-		//word hdr = *tuple;
-		//CHECK(!(is_raw(hdr) || header_size(hdr)-1 != n), VECTORAPPLY, vector);
-		while (n--)
-			reg[*ip++] = vector[pos++];
+			word pos = 1, n = *ip++;
+			while (n--)
+				reg[*ip++] = vector[pos++];
 
-		break;
+			break;
+		}
+		case VECTORAPPLY+64: {
+			word *vector = (word *) reg[wp(0)]; ip += 2;
+			CHECK(is_reference(vector), vector, I(10101));
+
+			word pos = 1, n = wp(0); ip += 2;
+			while (n--) {
+				reg[wp(0)] = vector[pos++]; ip += 2;
+			}
+
+			break;
+		}
 	}
 
 	/* ff's ---------------------------------------------------
