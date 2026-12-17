@@ -1,0 +1,20 @@
+name: #<lambda>
+type: bytecode
+code: '(6 3 0 11 58 4 5 6 7 51 6 7 8 24 8 17)
+disassembly '(length command . args):
+(4 BNA 3 0 11)
+(5 SHR 4 5 6 7)
+(4 CONS 6 7 8)
+(2 RET 8)
+(1 ARITY-ERROR)
+(3 . 0)
+name: #<lambda>
+type: bytecode
+code: '(6 254 0 19 122 4 0 0 1 1 1 2 1 115 1 1 2 1 3 1 88 3 1 17)
+disassembly '(length command . args):
+(4 BNA 254 0 19)
+(9 WSHR 4 0 0 1 1 1 2 1)
+(7 WCONS 1 1 2 1 3 1)
+(3 WRET 3 1)
+(1 ARITY-ERROR)
+(3 . 0)

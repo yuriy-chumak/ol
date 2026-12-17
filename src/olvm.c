@@ -4131,7 +4131,7 @@ loop:;
 			word w2 = wp(2);
 			word w3 = wp(3);
 			word w4 = wp(4);
-			word w5 = wp(5);
+			word w5 = wp(5);  MNRUP(w3, w4, w5);
 			DIVISION(w0, w1, w2, w3, w4, w5, 6*2)
 	}
 
@@ -4148,7 +4148,7 @@ loop:;
 		case BINARY_AND+64:
 			word w0 = wp(0);
 			word w1 = wp(1);
-			word w2 = wp(2);
+			word w2 = wp(2);  MNRUP(w2);
 			BINARY_AND(w0, w1, w2, 3*2)
 	}
 
@@ -4165,7 +4165,7 @@ loop:;
 		case BINARY_IOR+64:
 			word w0 = wp(0);
 			word w1 = wp(1);
-			word w2 = wp(2);
+			word w2 = wp(2);  MNRUP(w2);
 			BINARY_IOR(w0, w1, w2, 3*2)
 	}
 
@@ -4182,20 +4182,51 @@ loop:;
 		case BINARY_XOR+64:
 			word w0 = wp(0);
 			word w1 = wp(1);
-			word w2 = wp(2);
+			word w2 = wp(2);  MNRUP(w2);
 			BINARY_XOR(w0, w1, w2, 3*2)
 	}
 
-	case SHIFT_RIGHT: { // vm:shr a b hi lo
-		big_t r = ((big_t) value(A0)) << (VBITS - value(A1));
-		A2 = I(r>>VBITS);
-		A3 = I(r & VMAX);
-		ip += 4; break; }
-	case SHIFT_LEFT: { // vm:shl a b hi lo
-		big_t r = ((big_t) value(A0)) << (        value(A1));
-		A2 = I(r>>VBITS);
-		A3 = I(r & VMAX);
-		ip += 4; break; }
+	// --- vm:shr a b hi lo -----------
+	#define SHIFT_RIGHT(a0, a1, a2, a3, n) {\
+		big_t r = ((big_t) value(reg[a0])) << (VBITS - value(reg[a1]));\
+		reg[a2] = I(r>>VBITS);\
+		reg[a3] = I(r & VMAX);\
+		ip += n; break; }
+	{
+		case SHIFT_RIGHT:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			word a3 = ip[3];
+			SHIFT_RIGHT(a0, a1, a2, a3, 4)
+		case SHIFT_RIGHT+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);
+			word w3 = wp(3);  MNRUP(w2, w3);
+			SHIFT_RIGHT(w0, w1, w2, w3, 4*2)
+	}
+
+	// --- vm:shl a b hi lo -----------
+	#define SHIFT_LEFT(a0, a1, a2, a3, n) {\
+		big_t r = ((big_t) value(reg[a0])) << (        value(reg[a1]));\
+		reg[a2] = I(r>>VBITS);\
+		reg[a3] = I(r & VMAX);\
+		ip += n; break; }
+	{
+		case SHIFT_LEFT:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			word a3 = ip[3];
+			SHIFT_LEFT(a0, a1, a2, a3, 4)
+		case SHIFT_LEFT+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);
+			word w3 = wp(3);  MNRUP(w2, w3);
+			SHIFT_LEFT(w0, w1, w2, w3, 4*2)
+	}
 
 
 	case 28: // (vm:version)

@@ -145,8 +145,8 @@
                      (#o67 (D "AND" 4))     (#o167 (D "WAND" 7))
                      (#o70 (D "IOR" 4))     (#o170 (D "WIOR" 7))
                      (#o71 (D "XOR" 4))     (#o171 (D "WXOR" 7))
-                     (58 (DIS 5 "SHR"))
-                     (59 (DIS 5 "SHL"))
+                     (#o72 (D "SHR" 5))     (#o172 (D "WSHR" 9))
+                     (#o73 (D "SHL" 5))     (#o173 (D "WSHL" 9))
 
                      (33 (DIS 4 "FP1"))
                      (34 (DIS 5 "FP2"))

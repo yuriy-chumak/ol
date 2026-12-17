@@ -221,7 +221,7 @@
                   ; returning one argument
                   ((eq? (type to) type-value+)
                      ;; (print "'prim op args to: " op ", " args ", " to)
-                     (unless (memq op '(51 52 53 15 36 47 54 44 55 56 57)) ; TEMP
+                     (unless (memq op '(51 52 53 15 36 47 54 44 55 56 57 58 59)) ; TEMP
                         (unless (all reg8 args) (runtime-error "PRIM16" args))
                         (unless (reg8 to) (runtime-error "PRIM16" to)))
 
