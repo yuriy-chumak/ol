@@ -34,7 +34,9 @@
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * ## BUILD
- * `make; make install`
+ * `make`
+ *   OR
+ * `cc olvm.c -std=gnu99 -lm`
  *
  * ## THE PROJECT
  * - https://github.com/yuriy-chumak/ol
@@ -3852,12 +3854,23 @@ loop:;
 		// ip += 6; break;
 	}
 
-	// speed version of (ref a 1)
-	case CAR: {  // car a -> r
-		word T = A0;
-		ASSERT(CHECKCAR(T), CAR, T);
-		A1 = car(T);//((word*)T)[1];
-		ip += 2; break;
+    /*! #### CAR p r
+     * Store the `car` of the pair from register `p` into register `r`
+     */
+	#define CAR(a0, a1, n) {\
+		word T = reg[a0];\
+		ASSERT(CHECKCAR(T), CAR, T); \
+		reg[a1] = car(T);\
+		ip += n; break; }
+	{
+		case CAR:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			CAR(a0, a1, 2)
+		case CAR+64:
+			word w0 = wp(0);
+			word w1 = wp(1);  MNRUP(a1);
+			CAR(w0, w1, 4)
 	}
 
 	// speed version of (ref a 2)
