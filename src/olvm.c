@@ -3713,11 +3713,19 @@ loop:;
 			CONS(w0, w1, w2, 6)
 	}
 
-
-	case TYPE: { // type o -> r
-		word T = A0;
-		A1 = I(is_reference(T) ? reference_type(T) : value_type(T));
-		ip += 2; break;
+	#define TYPE(a0, a1, n) {\
+		word T = reg[a0];\
+		reg[a1] = I(is_reference(T) ? reference_type(T) : value_type(T));\
+		ip += n; break; }
+	{
+		case TYPE:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			TYPE(a0, a1, 2)
+		case TYPE+64:
+			word w0 = wp(0);
+			word w1 = wp(1);  MNRUP(a1);
+			TYPE(w0, w1, 4)
 	}
 
 	case SIZE: { // size o -> r
