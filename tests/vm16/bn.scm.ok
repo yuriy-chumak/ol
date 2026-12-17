@@ -1,4 +1,15 @@
-name: #<f>
+name: #<lambda>
+type: bytecode
+code: '(6 4 0 9 4 2 6 2 0 24 5 24 4 17)
+disassembly '(length command . args):
+(4 BNA 4 0 9)
+(5 BN 2 6 2 0)
+(2 RET 5)
+(2 RET 4)
+(1 ARITY-ERROR)
+0
+1
+name: #<lambda>
 type: bytecode
 code: '(6 254 0 10 68 2 0 1 2 0 24 5 24 4 17)
 disassembly '(length command . args):

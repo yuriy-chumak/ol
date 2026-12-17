@@ -1,13 +1,21 @@
 #!/usr/bin/env ol
 
-(define-macro CAR16 (lambda ()
+; r3 = продолжение, a0..a(n-1) занимают r4..r(n+3)
+; n = 2: все в узких регистрах, n = 253: a252 лежит в r256
+(define-macro CAR (lambda (n)
    (define (name i)
       (string->symbol (string-append "a" (number->string i))))
-   `(lambda ,(map name (iota 253))
-      (car a252))
+   `(lambda ,(map name (iota n))
+      (car ,(name (- n 1))))
 ))
 
-(define f (CAR16))
-,d f
+(define (T f n value)   ; value попадает в a(n-1)
+   (print (apply f (append (iota (- n 1)) (list value)))))
 
-(print (apply f (append (iota 252) (list '(42)))))
+; обычная команда
+,d (CAR 2)
+(T (CAR 2) 2 '(42))
+
+; широкая команда
+,d (CAR 253)
+(T (CAR 253) 253 '(42))
