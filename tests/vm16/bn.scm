@@ -9,11 +9,10 @@
 ))
 
 (define f (BN16))
+,d f
 
 (define (args value)
    (append (iota 252) (list value)))
 
-,d f
-(print "-----------------")
 (print (apply f (args #null)))
 (print (apply f (args 42)))

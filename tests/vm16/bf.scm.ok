@@ -7,6 +7,5 @@ disassembly '(length command . args):
 (2 RET 5)
 (2 RET 4)
 (1 ARITY-ERROR)
------------------
 0
 1

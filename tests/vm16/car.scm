@@ -8,7 +8,6 @@
 ))
 
 (define f (CAR16))
-
 ,d f
-(print "---------------------")
+
 (print (apply f (append (iota 252) (list '(42)))))

@@ -51,6 +51,7 @@
                         (cons
                            (cons* len name (cdr (take src len)))
                            out)))
+               (define lref list-ref)
                (define (wlen src offset)
                   (* (+ (list-ref src offset)
                         (<< (list-ref src (+ offset 1)) 8))
@@ -69,11 +70,10 @@
 
                      (#o63 (D "CONS" 4))    (#o163 (D "WCONS" 7))
                      (#o17 (D "TYPE" 3))    (#o117 (D "WTYPE" 5))
-                     (36 (DIS 3 "SIZE"))
+                     (#o44 (D "SIZE" 3))    (#o144 (D "WSIZE" 5))
 
                      (#o2  (D "GOTO" 3))    (#o102 (D "WGOTO" 5))
-                     (#o3  (D "CLOS" (+ (caddr src) 4)))
-                     (#o103(D "WCLOS" (+ (wlen src 2) 6)))
+                     (#o3  (D "CLOS" (+ (lref src 2) 4)))    (#o103(D "WCLOS" (+ (wlen src 2) 6)))
 
                      (#o4  (D (case (cadr src)
                                  (0 "BF") (1 "BT")
@@ -107,7 +107,7 @@
 
                      (#o64 (D "CAR" 3))     (#o164 (D "WCAR" 5))
                      (#o65 (D "CDR" 3))     (#o165 (D "WCDR" 5))
-                     (47 (DIS 4 "REF"))
+                     (#o57 (D "REF" 4))     (#o157 (D "WREF" 7))
 
                      (#o1  (D "REFI" 4))    (#o101 (D "WREFI" 7))
                      (#o11 (D "MOVE" 3))    (#o111 (D "WMOVE" 5))

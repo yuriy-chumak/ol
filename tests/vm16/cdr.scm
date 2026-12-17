@@ -9,7 +9,6 @@
 ))
 
 (define f (CDR16))
-
 ,d f
-(print "---------------------")
+
 (print (apply f (append (iota 252) (list '(1 2 3)))))
