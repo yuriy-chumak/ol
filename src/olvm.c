@@ -3063,7 +3063,7 @@ mainloop:;
 		CONS  = 063,  // (cons .)
 
 		TYPE  = 017,  // (type .), return type of the object
-		SIZE  = 36,
+		SIZE  = 044,  // (size .), return size of the object
 
 		CAR   = 064,  // (car .), return car of the pair
 		CDR   = 065,  // (cdr .), return cdr of the pair
@@ -3728,17 +3728,26 @@ loop:;
 			TYPE(w0, w1, 4)
 	}
 
-	case SIZE: { // size o -> r
-		word* T = (word*)A0;
-		if (is_reference(T)) {
-			if (is_rawstream(T))
-				A1 = I(rawstream_size(T));
-			else
-				A1 = I(reference_size(T));
-		}
-		else
-			A1 = IFALSE;
-		ip += 2; break;
+	#define SIZE(a0, a1, n) {\
+		word T = reg[a0];\
+		if (is_reference(T)) {\
+			if (is_rawstream(T))\
+				reg[a1] = I(rawstream_size(T));\
+			else\
+				reg[a1] = I(reference_size(T));\
+		}\
+		else\
+			reg[a1] = IFALSE;\
+		ip += n; break; }
+	{
+		case SIZE:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			SIZE(a0, a1, 2)
+		case SIZE+64:
+			word w0 = wp(0);
+			word w1 = wp(1);  MNRUP(a1);
+			SIZE(w0, w1, 4)
 	}
 
 	// todo: опасные вещи вроде int->port и int->void* спрятать под SAFE блок
