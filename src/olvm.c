@@ -4039,35 +4039,98 @@ loop:;
 	}
 
 	// АЛУ (арифметическо-логическое устройство)
-	case ADDITION: { // vm:add a b  r o, types prechecked, signs ignored, assume fixnumbits+1 fits to machine word
-		word r = value(A0) + value(A1);
-		A2 = I(r & VMAX); // speedup: A2 = I(r);
-		A3 = (r & HIGHBIT) ? ITRUE : IFALSE;
-		ip += 4; break; }
-	case SUBTRACTION: { // vm:sub a b  r u, args prechecked, signs ignored
-		word r = (value(A0) | HIGHBIT) - value(A1);
-		A2 = I(r & VMAX); // speedup: A2 = I(r);
-		A3 = (r & HIGHBIT) ? IFALSE : ITRUE;
-		ip += 4; break; }
+	#define ADDITION(a0, a1, a2, a3, n) {\
+		word r = value(reg[a0]) + value(reg[a1]);\
+		reg[a2] = I(r & VMAX);\
+		reg[a3] = (r & HIGHBIT) ? ITRUE : IFALSE;\
+		ip += n; break; }
+	{
+		case ADDITION:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			word a3 = ip[3];
+			ADDITION(a0, a1, a2, a3, 4)
+		case ADDITION+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);
+			word w3 = wp(3);  MNRUP(w2, w3);
+			ADDITION(w0, w1, w2, w3, 4*2)
+	}
 
-	case MULTIPLICATION: { // vm:mul a b l h
-		big_t r = (big_t) value(A0) * (big_t) value(A1);
-		A2 = I(r & VMAX);
-		A3 = I(r>>VBITS);
-		ip += 4; break; }
-	case DIVISION: { // vm:div ah al b  qh ql r, b != 0, int64(32) / int32(16) -> int64(32), as enums
-		big_t a = (big_t) value(A1) | (((big_t) value(A0)) << VBITS);
-		big_t b = (big_t) value(A2);
+	#define SUBTRACTION(a0, a1, a2, a3, n) {\
+		word r = (value(reg[a0]) | HIGHBIT) - value(reg[a1]);\
+		reg[a2] = I(r & VMAX);\
+		reg[a3] = (r & HIGHBIT) ? IFALSE : ITRUE;\
+		ip += n; break; }
+	{
+		case SUBTRACTION:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			word a3 = ip[3];
+			SUBTRACTION(a0, a1, a2, a3, 4)
+		case SUBTRACTION+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);
+			word w3 = wp(3);  MNRUP(w2, w3);
+			SUBTRACTION(w0, w1, w2, w3, 4*2)
+	}
 
-		// http://stackoverflow.com/questions/7070346/c-best-way-to-get-integer-division-and-remainder
-		big_t q = a / b;
-		big_t r = a % b;
+	#define MULTIPLICATION(a0, a1, a2, a3, n) {\
+		big_t r = (big_t) value(reg[a0]) * (big_t) value(reg[a1]);\
+		reg[a2] = I(r & VMAX);\
+		reg[a3] = I(r>>VBITS);\
+		ip += n; break; }
+	{
+		case MULTIPLICATION:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			word a3 = ip[3];
+			MULTIPLICATION(a0, a1, a2, a3, 4)
+		case MULTIPLICATION+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);
+			word w3 = wp(3);  MNRUP(w2, w3);
+			MULTIPLICATION(w0, w1, w2, w3, 4*2)
+	}
 
-		A3 = I(q>>VBITS);
-		A4 = I(q & VMAX);
-		A5 = I(r);
-
-		ip += 6; break; }
+	// vm:div ah al b  qh ql r, b != 0, int64(32) / int32(16) -> int64(32), as enums
+	// http://stackoverflow.com/questions/7070346/c-best-way-to-get-integer-division-and-remainder
+	#define DIVISION(a0, a1, a2, a3, a4, a5, n) {\
+		big_t a = (big_t) value(reg[a1]) | (((big_t) value(reg[a0])) << VBITS);\
+		big_t b = (big_t) value(reg[a2]);\
+		\
+		big_t q = a / b;\
+		big_t r = a % b;\
+		\
+		reg[a3] = I(q>>VBITS);\
+		reg[a4] = I(q & VMAX);\
+		reg[a5] = I(r);\
+		\
+		ip += n; break; }
+	{
+		case DIVISION:
+			word a0 = ip[0];
+			word a1 = ip[1];
+			word a2 = ip[2];
+			word a3 = ip[3];
+			word a4 = ip[4];
+			word a5 = ip[5];
+			DIVISION(a0, a1, a2, a3, a4, a5, 6)
+		case DIVISION+64:
+			word w0 = wp(0);
+			word w1 = wp(1);
+			word w2 = wp(2);
+			word w3 = wp(3);
+			word w4 = wp(4);
+			word w5 = wp(5);
+			DIVISION(w0, w1, w2, w3, w4, w5, 6*2)
+	}
 
 
 	case BINARY_AND: // vm:and a b r, prechecked
