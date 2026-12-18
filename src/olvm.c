@@ -3495,6 +3495,13 @@ loop:;
 		if (A0 == A1) // 30% for "yes"
 			ip += (ip[3] << 8) + ip[2]; // little-endian
 		ip += 4; break;
+	case BEQ+64: {
+		word w0 = wp(0);
+		word w1 = wp(1);
+		if (reg[w0] == reg[w1])
+			ip += (ip[5] << 8) + ip[4]; // little-endian
+		ip += 6; break;
+	}
 
 	// NOTE: Don't combine BNA and BNAV for the gods of speed
 	case BNA: {

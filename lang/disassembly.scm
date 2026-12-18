@@ -85,8 +85,8 @@
                                  (0 "WBF") (1 "WBT")
                                  (2 "WBN") (3 "WBE")
                                  (4 "WBZ")
-                                 (else "B?")) 6))
-                     (#o5  (D "BEQ" 5))
+                                 (else "WB?")) 6))
+                     (#o5  (D "BEQ" 5))     (#o105 (D "WBEQ" 7))
                      (#o6  (D "BNA" 4))
                      (#o7  (D "BNAV" 4))
 

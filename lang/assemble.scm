@@ -357,12 +357,14 @@
             ;   (list GOTO-CLOS (reg op) n))
             ;; todo: all jumps could have parameterized lengths (0 = 1-byte, n>0 = 2-byte, being the max code length)
             (['beq a b then else]
-               (unless (all reg8 (list a b)) (runtime-error "BEQ16" (list a b)))
                (let*((then (assemble then fail))
                      (else (assemble else fail))
                      (len (length else)))
                   (cond
-                     ((< len #xffff) (cons* BEQ (reg a) (reg b) (band len #xff) (>> len 8) (append else then)))
+                     ((< len #xffff)
+                        (if (all reg8 (list a b))
+                           (cons* BEQ a b (LO len) (HI len) (append else then))
+                           (cons* (+ BEQ 64) (LO a) (HI a) (LO b) (HI b) (LO len) (HI len) (append else then))))
                      (else (fail (list need-a-bigger-jump-instruction len))))))
 
             (['bz a then else]
