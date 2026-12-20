@@ -3607,8 +3607,9 @@ loop:;
 	// (vm:alloc type length) ; default value is equal to 0
 	// (vm:alloc type length default-value)
 	{
+		// don't optimize. further changes reduces speed a lot
 		case VMMAKE:
-		case VMALLOC: { // and VMALLOC
+		case VMALLOC: {
 			word size = *ip++;
 			word type = value (A0) & 63; // maybe better add type checking? todo: add and measure time
 			word value = A1;
@@ -3639,7 +3640,7 @@ loop:;
 
 						// fail, no memory available:
 						if (fp + (len / mult) > heap->end)
-							FAULT(op, sandboxp ? ITRUE : IFALSE, I(size));
+							FAULT(op, sandboxp ? ITRUE : IFALSE, I(len));
 					}
 
 					word *ptr = (op == VMMAKE)
@@ -3692,7 +3693,7 @@ loop:;
 					}
 					break;
 				}
-				default: fail:
+				default:
 					ERROR(op, this, I(size));
 			}
 

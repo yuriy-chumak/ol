@@ -253,22 +253,25 @@
       (setq vm:mcp  (make-bytecode '(27 4 5 6 7 8  24 8)))
       (setq vm:run  (make-bytecode '(50 4 5)))
 
+      ; optimized versions (manual default value loads)
       (setq vm:make (make-bytecode (list
-         BNA 3 0 7
-         18 2 4 5 6   ; VMMAKE 2 type list ret
-         RET 6
+         BNA 3 0 11
+         LD/ LDF 6      ; #false -> r6
+         18  3 4 5 6 7  ; VMMAKE 3 type list #false ret
+         RET 7
          BNA 4 0 8
-         18 3 4 5 6 7 ; VMMAKE 3 type len def ret
+         18  3 4 5 6 7  ; VMMAKE 3 type len def ret
          RET 7
          (ref arity-error 0)
       )))
 
       (setq vm:alloc (make-bytecode (list
-         BNA 3 0 7
-         19 2 4 5 6   ; VMALLOC 2 type list ret
-         RET 6
+         BNA 3 0 11
+         LD8 0 6        ; 0 -> r6
+         19  3 4 5 6 7  ; VMALLOC 3 type list 0 ret
+         RET 7
          BNA 4 0 8
-         19 3 4 5 6 7 ; VMALLOC 3 type len def ret
+         19  3 4 5 6 7  ; VMALLOC 3 type len def ret
          RET 7
          (ref arity-error 0)
       )))
