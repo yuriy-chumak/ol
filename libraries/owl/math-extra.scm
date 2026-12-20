@@ -181,7 +181,7 @@
                (expt (iroot a (ref b 2)) (ref b 1)))
             ((eq? (type b) type-inexact) (fexpt a b))
             (else
-               (big-bad-args 'expt a b))))
+               (runtime-error "Bad math:" 'expt a b))))
 
       ; (mod (expt a b) m) = (expt-mod a b m)
 

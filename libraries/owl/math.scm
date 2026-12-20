@@ -47,7 +47,6 @@
       rational complex
 
       number=?
-      big-bad-args
       math-constructor!)
 
    (import
