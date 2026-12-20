@@ -312,6 +312,7 @@
                         ((m/.*\.jpe?g$/ realname) "image/jpeg")
                         ((m/.*\.png$/ realname) "image/png")
                         ((m/.*\.svg$/ realname) "image/svg+xml")
+                        ((m/.*\.ico$/ realname) "image/x-icon")
                         ; audio/video
                         ((m/.*\.mp3$/ realname) "audio/mpeg")
                         ((m/.*\.opus$/ realname) "audio/opus")
@@ -326,6 +327,7 @@
                            "application/octet-stream"))
                      "\r\n"
                   "Content-Length: " (ref stat 8) "\r\n"
+                  "Cache-Control: no-store" "\r\n"
                   "Server: " (car *version*) "/" (cdr *version*) "\r\n"
                   "Last-Modified: " (strftime "%a, %d %b %Y %H:%M:%S %Z" (ref stat 12)) "\r\n" ; st_mtime
                   "\r\n")
