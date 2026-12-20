@@ -1786,6 +1786,7 @@
       ;apply (builtin) ;apply/cc
       call-with-current-continuation
       call/cc let*/cc
+      vm:make vm:alloc3
 
       idf greater?
 

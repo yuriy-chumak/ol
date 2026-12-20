@@ -14,7 +14,8 @@
    (export
       apply apply/cc arity-error
       call-with-current-continuation
-      vm:run vm:mcp ; internal commands, don't act as primop
+      vm:run vm:mcp ; vm commands that is not a primops
+      vm:make vm:alloc3 ;vm:alloc vm:alloc3
 
       *primops* ; global list of primitive operations with parameters
       multiple-return-values-primops
@@ -163,7 +164,6 @@
       (setq *primops* (list
          ; прямые аллокаторы
          (primop 'vm:new   'any 1 vm:new)   ; (make-bytecode '(#o20 N ...))) ;; make new object, simplest and fastest allocator
-         (primop 'vm:make  'any 1 vm:make)  ; (make-bytecode '(18 N ...))) ;; make new object. slower, but smarter
          (primop 'vm:alloc 'any 1 vm:alloc) ; (make-bytecode '(19 N ...))) ;; make new binary object
          ; косвенные аллокаторы
          (primop 'vm:cast   2 1 vm:cast)  ; (make-bytecode '(48 4 5 6    24 6)))
@@ -241,10 +241,19 @@
       (setq arity-error (make-bytecode '(17))) ; stub for (prim-opcodes)
       (setq apply/cc (make-bytecode '(21))) ; stub for (prim-opcodes)
 
-      ; other instructions
+      ; other internal functions, not a primops!
       (setq vm:mcp  (make-bytecode '(27 4 5 6 7 8  24 8)))
       (setq vm:run  (make-bytecode '(50 4 5)))
 
+      (setq vm:make (make-bytecode (list
+         BNA 3 0 7
+         18 2 4 5 6   ; VMMAKE 2 type list ret
+         RET 6
+         BNA 4 0 8
+         18 3 4 5 6 7 ; VMMAKE 3 type len def ret
+         RET 7
+         (ref arity-error 0)
+      )))
 
       ; -----------------------------------
       ; internal, get primop opcode by name
@@ -299,7 +308,6 @@
       ; todo: dynamically generate based on *primops*
       (setq variable-input-arity-primops (list
          (opcode 'vm:new)
-         (opcode 'vm:make)
          (opcode 'vm:alloc)
          (opcode 'syscall)
          (opcode 'vm:set!)))
