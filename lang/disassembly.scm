@@ -73,7 +73,7 @@
                      (#o44 (D "SIZE" 3))    (#o144 (D "WSIZE" 5))
 
                      (#o2  (D "GOTO" 3))    (#o102 (D "WGOTO" 5))
-                     (#o3  (D "CLOS" (+ (lref src 2) 4)))
+                     (#o3  (D "CLOS" (+ (lref src 2) 4)))    
                      (#o103(D "WCLOS" (+ (wlen src 2) 6)))
 
                      (#o4  (D (case (cadr src)
@@ -122,11 +122,12 @@
                      ; memory allocators
                      (#o20 (D "NEW" (if (null? (cdr src)) 1 (+ (caddr src) 4))))
                      (#o120 (D "WNEW" (+ (wlen src 2) 6)))
+                     (#o16 (D "RAW" (if (null? (cdr src)) 1 (+ (caddr src) 4))))
+                     (#o116 (D "WRAW" (+ (wlen src 2) 6)))
 
-                     (#o22 (D "MAKE"  (if (null? (cdr src)) 1 (+ (cadr src) 3))))
-                     (#o122 (D "WMAKE" (+ (wlen src 1) 5)))
-                     (#o23 (D "ALLOC" (if (null? (cdr src)) 1 (+ (cadr src) 3))))
-                     (#o123 (D "WALLOC" (+ (wlen src 1) 5)))
+                     (#o22 (D "MAKE"  (+ (cadr src) 3)))
+                     (#o23 (D "ALLOC" (+ (cadr src) 3)))
+
                      ; special
                      (#o24 (D "APPLY" 1))
                      (#o25 (D "APPLY/CC" 1))

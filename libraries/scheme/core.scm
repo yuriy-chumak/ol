@@ -133,7 +133,7 @@
                (vm:make type-vector v))
             ((k fill)
                (vm:make type-vector k fill))))
-   
+
       ; * Identity function
       (setq idf (lambda (x) x))
 
@@ -1786,7 +1786,7 @@
       ;apply (builtin) ;apply/cc
       call-with-current-continuation
       call/cc let*/cc
-      vm:make vm:alloc3
+      vm:make vm:alloc
 
       idf greater?
 

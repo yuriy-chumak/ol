@@ -137,6 +137,7 @@
       (define LD/16  (+ LD/ 64))
       (define LD8/16 (+ LD8 64))
       (define B/16   (+ B/  64))
+      (define BEQ/16 (+ BEQ 64))
 
       ; rtl -> list of bytes
       ;; ast fail-cont → code' | (fail-cont <reason>)
@@ -189,7 +190,7 @@
                               (cons*
                                  (LO to) (HI to)
                                  (assemble more fail))))))
-                  ; vm:make, vm:alloc, syscall, vm:set!
+                  ; syscall, vm:set!
                   ((variable-input-arity? op)
                      (define len (length args))
                      (if (all reg8 (cons to args))
@@ -199,8 +200,7 @@
                                  (cons to
                                     (assemble more fail)))))
                      else
-                        (unless (or (eq? op #o22) (eq? op #o23))
-                           (runtime-error "PRIM16" (string-append "#o" (number->string op 8)) (cons to args)))
+                        (runtime-error "PRIM16" (string-append "#o" (number->string op 8)) (cons to args))
                         (cons (+ op 64)
                            (cons* (LO len) (HI len)
                               (append (foldr (lambda (x tl)
@@ -364,7 +364,7 @@
                      ((< len #xffff)
                         (if (all reg8 (list a b))
                            (cons* BEQ a b (LO len) (HI len) (append else then))
-                           (cons* (+ BEQ 64) (LO a) (HI a) (LO b) (HI b) (LO len) (HI len) (append else then))))
+                           (cons* BEQ/16 (LO a) (HI a) (LO b) (HI b) (LO len) (HI len) (append else then))))
                      (else (fail (list need-a-bigger-jump-instruction len))))))
 
             (['bz a then else]

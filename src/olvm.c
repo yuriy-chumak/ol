@@ -3052,6 +3052,7 @@ mainloop:;
 		BNAV  = 007,  // Branch if Not Arity Variadric
 
 	// примитивы языка:
+		VMRAW   = 016,   // make a raw memory object
 		VMNEW   = 020,   // make a typed object (fast and simple)
 		VMMAKE  = 022,   // make a typed object (slow, but smart)
 		VMALLOC = 023,   // alloc a memory region
@@ -3207,7 +3208,7 @@ loop:;
 	 * | #o/8 | o0       | o1        | o2       | o3       | o4       | o5       | o6       | o7       |
 	 * |:-----|:--------:|:---------:|:--------:|:--------:|:--------:|:--------:|:--------:|:--------:|
 	 * |**0o**|          | REFI      | GOTO     | CLOS     | Bx       | BEQ      | BNA      | BNAV     | +
-	 * |**1o**| ff:red   | MOVE      | MOV2     | set-ref! | LDx      | LD8      |          | TYPE     |
+	 * |**1o**| ff:red   | MOVE      | MOV2     | set-ref! | LDx      | LD8      | vm:raw   | TYPE     |
 	 * |**2o**| vm:new   |ARITY-ERROR| vm:make  | vm:alloc | apply    | apply/cc | vec-apply| ff-apply | +
 	 * |**3o**| RET      | DEREF     | DIV      | MCP      | VERSION  | FEATURES | VMAX     | VSIZE    |
 	 * |**4o**| ff:right?| FP1       | FP2      | PIN      | SIZE     | EXIT     | ADD      | MUL      |
@@ -3542,10 +3543,11 @@ loop:;
 			//	проверка размера тут не нужна, так как в любом случае количество
 			//	передаваемых в функцию аргументов не превысит предусмотренных пределов
 
-			word *p = new (type, size), i = 0;
-			while (i < size) {
-				p[i+1] = RA0;
-				ip += 1; i++;
+			word *p = new (type, size);
+			word* ptr = (word*) &car(p);
+			while (size--) {
+				*ptr++ = RA0;
+				ip += 1;
 			}
 			RA0 = (word) p;
 			ip += 1; break;
@@ -3556,10 +3558,41 @@ loop:;
 			if (unlikely(fp + size > heap->end)) // а вот здесь проверка нужна!
 				GC(size);
 
-			word *p = new (type, size), i = 0;
-			while (i < size) {
-				p[i+1] = RW0;
-				ip += 2; i++;
+			word *p = new (type, size);
+			word* ptr = (word*) &car(p);
+			while (size--) {
+				*ptr++ = RW0;
+				ip += 2;
+			}
+			RW0 = (word) p;
+			ip += 2; break;
+		}
+	}
+
+	{
+		case VMRAW: // vm:raw
+			word type = *ip++;
+			word size = *ip++;
+
+			word* p = new_alloc (type, size);
+			char* ptr = (char*) &car(p);
+			while (size--) {
+				*ptr++ = (char)value (RA0);
+				ip += 1;
+			}
+			RA0 = (word) p;
+			ip += 1; break;
+		case VMRAW+64: { // VMRAW/64
+			word type = *ip++;
+			word size = wp(0); ip += 2;
+			if (unlikely(fp + size > heap->end))
+				GC(size);
+
+			word* p = new_alloc (type, size);
+			char* ptr = (char*) &car(p);
+			while (size--) {
+				*ptr++ = (char)value (RW0);
+				ip += 2;
 			}
 			RW0 = (word) p;
 			ip += 2; break;
@@ -3570,9 +3603,10 @@ loop:;
 	// (vm:make type list-of-values) ; length is list length
 	// (vm:make type length) ; default value is equal to #false
 	// (vm:make type length default-value)
+	// (vm:alloc type list-of-values) ; length is list length
+	// (vm:alloc type length) ; default value is equal to 0
+	// (vm:alloc type length default-value)
 	{
-		word a0, a1, a2, ar;
-
 		case VMMAKE:
 		case VMALLOC: { // and VMALLOC
 			word size = *ip++;

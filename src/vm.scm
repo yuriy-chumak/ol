@@ -15,7 +15,7 @@
       apply apply/cc arity-error
       call-with-current-continuation
       vm:run vm:mcp ; vm commands that is not a primops
-      vm:make vm:alloc3 ;vm:alloc vm:alloc3
+      vm:make vm:alloc
 
       *primops* ; global list of primitive operations with parameters
       multiple-return-values-primops
@@ -146,9 +146,17 @@
       (setq primop (lambda (name in out code)
          (vm:new type-vector name (ref code 0) in out code)))
 
-      ; * makes bytecode from list
-      (setq make-bytecode (lambda (bytecode)
-         (vm:alloc type-bytecode bytecode)))
+      ; * makes bytecode from list and quoted list
+      (define-syntax make-bytecode
+         (syntax-rules (list quote type-bytecode vm:raw)
+            ((make-bytecode (quote (bytes ...)))
+               (vm:raw type-bytecode bytes ...))
+            ((make-bytecode (list bytes ...))
+               (vm:raw type-bytecode bytes ...))))
+
+      ;; old one maker
+      ;; (setq make-bytecode (lambda (bytecode)
+      ;;    (vm:alloc type-bytecode bytecode)))
 
       ; * we don't have macro support yet
       (setq list (lambda args args))
@@ -165,7 +173,6 @@
          ; прямые аллокаторы
          (primop 'vm:new   'any 1 vm:new)   ; (make-bytecode '(#o20 type N ...))) ;; make new object, simplest and fastest allocator
          (primop 'vm:raw   'any 1 vm:raw)   ; (make-bytecode '(14 type N ... )))
-         (primop 'vm:alloc 'any 1 vm:alloc) ; (make-bytecode '(19 N ...))) ;; make new binary object
          ; косвенные аллокаторы
          (primop 'vm:cast   2 1 vm:cast)  ; (make-bytecode '(48 4 5 6    24 6)))
          (primop 'set-ref   3 1 set-ref)  ; (make-bytecode '(49 4 5 6 7  24 7)))
@@ -256,6 +263,17 @@
          (ref arity-error 0)
       )))
 
+      (setq vm:alloc (make-bytecode (list
+         BNA 3 0 7
+         19 2 4 5 6   ; VMALLOC 2 type list ret
+         RET 6
+         BNA 4 0 8
+         19 3 4 5 6 7 ; VMALLOC 3 type len def ret
+         RET 7
+         (ref arity-error 0)
+      )))
+
+
       ; -----------------------------------
       ; internal, get primop opcode by name
       (setq opcode (lambda (op) ; * internal
@@ -268,11 +286,10 @@
             (do *primops*))))
 
       ; notes:
-      ;  vm:new - simplest and fastest allocator, creates only objects, can't create objects with more than 256 elements
-      ;  vm:make - smarter allocator, can create sized objects with default element
-      ;  vm:alloc - like vm:make, but for binary (raw, blob) objects
-      (setq NEW (opcode 'vm:new))        ; no real (vm:new) command required, check rtl-primitive in (lang rtl)
-      (setq RAW (opcode 'vm:raw))        ; same
+      ;  vm:new - simplest and fastest allocator, creates only objects, limited to 65532 elements
+      ;  vm:raw - simplest and fastest allocator, creates raw bytes, limited to 65532 elements
+      (setq NEW (opcode 'vm:new))
+      (setq RAW (opcode 'vm:raw))
 
       ; The origins of the names for CAR and CDR, on the other hand, are esoteric: CAR is an acronym from
       ; the phrase `Contents of the Address part of the Register'; and CDR (pronounced `could-er') is an
@@ -294,8 +311,8 @@
       ;; 24 6 - RET 6, where 6 is results register
 
 
-      ;; fixme: handle multiple return value primops sanely (now a list)
-      ; для этих команд НЕ вставляется аргументом длина списка команд
+      ; для этих команд НЕ вставляется аргументом длина списка команд,
+      ; потому что она известна заранее
       (setq multiple-return-values-primops (list
          (opcode 'ff-apply)
          (opcode 'vm:add)
@@ -311,7 +328,6 @@
       (setq variable-input-arity-primops (list
          (opcode 'vm:new)
          (opcode 'vm:raw)
-         (opcode 'vm:alloc)
          (opcode 'syscall)
          (opcode 'vm:set!)))
 
