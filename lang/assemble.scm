@@ -170,8 +170,8 @@
             (['prim op args to more]
                (cond
                   ; (vm:new) includes type as part of opcode (TODO: change to something more convenient)
-                  ; op > #xFF means "vm:new", that's the odd "new" encoding
-                  ((less? #xFF op)
+                  ; op > #xFF means "vm:new", that's the odd "new" encoding (TODO: or vm:raw)
+                  ((less? #xFF op) ; vm:new, vm:raw
                      ; assert (HI op) == NEW
                      (define len (length args))
                      (if (all reg8 (cons* len to args))

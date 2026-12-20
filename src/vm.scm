@@ -29,7 +29,7 @@
       LD8
       MOVE REFI MOV2
 
-      NEW    ; used by (lang rtl)
+      NEW RAW    ; used by (lang rtl)
 
       ; low-level types
       type-value+
@@ -163,7 +163,8 @@
       ; note: uncomment 'make-bytecode' if you want to change a primop bytecode
       (setq *primops* (list
          ; прямые аллокаторы
-         (primop 'vm:new   'any 1 vm:new)   ; (make-bytecode '(#o20 N ...))) ;; make new object, simplest and fastest allocator
+         (primop 'vm:new   'any 1 vm:new)   ; (make-bytecode '(#o20 type N ...))) ;; make new object, simplest and fastest allocator
+         (primop 'vm:raw   'any 1 vm:raw)   ; (make-bytecode '(14 type N ... )))
          (primop 'vm:alloc 'any 1 vm:alloc) ; (make-bytecode '(19 N ...))) ;; make new binary object
          ; косвенные аллокаторы
          (primop 'vm:cast   2 1 vm:cast)  ; (make-bytecode '(48 4 5 6    24 6)))
@@ -271,6 +272,7 @@
       ;  vm:make - smarter allocator, can create sized objects with default element
       ;  vm:alloc - like vm:make, but for binary (raw, blob) objects
       (setq NEW (opcode 'vm:new))        ; no real (vm:new) command required, check rtl-primitive in (lang rtl)
+      (setq RAW (opcode 'vm:raw))        ; same
 
       ; The origins of the names for CAR and CDR, on the other hand, are esoteric: CAR is an acronym from
       ; the phrase `Contents of the Address part of the Register'; and CDR (pronounced `could-er') is an
@@ -308,6 +310,7 @@
       ; todo: dynamically generate based on *primops*
       (setq variable-input-arity-primops (list
          (opcode 'vm:new)
+         (opcode 'vm:raw)
          (opcode 'vm:alloc)
          (opcode 'syscall)
          (opcode 'vm:set!)))

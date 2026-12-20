@@ -25,8 +25,7 @@
       (owl lazy)
       (owl sort)
       (owl io)
-      (only (src vm) NEW)
-      (only (src vm) ARITY-ERROR)
+      (only (src vm) NEW RAW ARITY-ERROR)
       (lang primop)
       (lang assemble)
       (lang closure))
@@ -238,30 +237,38 @@
 
    ;; fixme: vm:new chugs the type to the instruction
       (define (rtl-primitive regs op formals args cont)
-         (if (eq? op NEW) ; generalize this later. vm:new is not a safe instruction!
-            (if (null? args)
-               (runtime-error "rtl-primitive: no type for vm:new" args)
-               (rtl-primitive regs
-                  (+ (<< op 8) (band (value-of (car args)) #xff))
-                  formals (cdr args) cont))
-            (rtl-args regs args
-               (λ (regs args)
-                  ;; args = input registers
-                  (cond
-                     ;; a run-of-the-mill a0 .. an → rval -primop
-                     ((and (eq? (length formals) 1) (not (special-bind-primop? op)))
-                        (let ((this (next-free-register regs)))
-                           ['prim op args this
-                              (cont
-                                 (cons
-                                    ['var (car formals) this]
-                                    regs))]))
-                     (else
-                        ; bind or ff-apply, or arithmetic
-                        (vector-apply (rtl-bind regs formals)
-                           (λ (selected regs)
-                              ['prim op args selected
-                                 (cont regs)]))))))))
+         (cond
+            ((eq? op NEW) ; generalize this later. vm:new is not a safe instruction!
+               (if (null? args)
+                  (runtime-error "rtl-primitive: no type for vm:new" args)
+                  (rtl-primitive regs
+                     (+ (<< op 8) (band (value-of (car args)) #xff))
+                     formals (cdr args) cont)))
+            ((eq? op RAW) ; same
+               (if (null? args)
+                  (runtime-error "rtl-primitive: no type for vm:raw" args)
+                  (rtl-primitive regs
+                     (+ (<< op 8) (band (value-of (car args)) #xff))
+                     formals (cdr args) cont)))
+            (else
+               (rtl-args regs args
+                  (λ (regs args)
+                     ;; args = input registers
+                     (cond
+                        ;; a run-of-the-mill a0 .. an → rval -primop
+                        ((and (eq? (length formals) 1) (not (special-bind-primop? op)))
+                           (let ((this (next-free-register regs)))
+                              ['prim op args this
+                                 (cont
+                                    (cons
+                                       ['var (car formals) this]
+                                       regs))]))
+                        (else
+                           ; bind or ff-apply, or arithmetic
+                           (vector-apply (rtl-bind regs formals)
+                              (λ (selected regs)
+                                 ['prim op args selected
+                                    (cont regs)])))))))))
 
 
       (define (rtl-make-moves sequence tail)
