@@ -891,7 +891,126 @@ __ASM__(// "arm32_call:_arm32_call:",
 // 	"nop");
 
 // ------------------------------------------
-#elif __generic64__
+#else // generic platforms
+	// let's do macro-magic
+	#define ARG_EXPR_int_t(i)  argi[i]
+	#define ARG_EXPR_float(i)  argf(i)
+	#define ARG_EXPR_double(i) argd(i)
+
+	#define SLOT_int_t  1
+	#define SLOT_float  1
+	#define SLOT_double 1
+
+	#define ARGS0(o)
+	#define ARGS1(o,  t)      ARG_EXPR_##t(o)
+	#define ARGS2(o,  t, ...) ARG_EXPR_##t(o), ARGS1(o  + SLOT_##t, __VA_ARGS__)
+	#define ARGS3(o,  t, ...) ARG_EXPR_##t(o), ARGS2(o  + SLOT_##t, __VA_ARGS__)
+	#define ARGS4(o,  t, ...) ARG_EXPR_##t(o), ARGS3(o  + SLOT_##t, __VA_ARGS__)
+	#define ARGS5(o,  t, ...) ARG_EXPR_##t(o), ARGS4(o  + SLOT_##t, __VA_ARGS__)
+	#define ARGS6(o,  t, ...) ARG_EXPR_##t(o), ARGS5(o  + SLOT_##t, __VA_ARGS__)
+	#define ARGS7(o,  t, ...) ARG_EXPR_##t(o), ARGS6(o  + SLOT_##t, __VA_ARGS__)
+	#define ARGS8(o,  t, ...) ARG_EXPR_##t(o), ARGS7(o  + SLOT_##t, __VA_ARGS__)
+	#define ARGS9(o,  t, ...) ARG_EXPR_##t(o), ARGS8(o  + SLOT_##t, __VA_ARGS__)
+	#define ARGS10(o, t, ...) ARG_EXPR_##t(o), ARGS9(o  + SLOT_##t, __VA_ARGS__)
+	#define ARGS11(o, t, ...) ARG_EXPR_##t(o), ARGS10(o + SLOT_##t, __VA_ARGS__)
+	#define ARGS12(o, t, ...) ARG_EXPR_##t(o), ARGS11(o + SLOT_##t, __VA_ARGS__)
+	#define ARGS13(o, t, ...) ARG_EXPR_##t(o), ARGS12(o + SLOT_##t, __VA_ARGS__)
+	#define ARGS14(o, t, ...) ARG_EXPR_##t(o), ARGS13(o + SLOT_##t, __VA_ARGS__)
+	#define ARGS15(o, t, ...) ARG_EXPR_##t(o), ARGS14(o + SLOT_##t, __VA_ARGS__)
+	#define ARGS16(o, t, ...) ARG_EXPR_##t(o), ARGS15(o + SLOT_##t, __VA_ARGS__)
+	#define ARGS17(o, t, ...) ARG_EXPR_##t(o), ARGS16(o + SLOT_##t, __VA_ARGS__)
+	#define ARGS18(o, t, ...) ARG_EXPR_##t(o), ARGS17(o + SLOT_##t, __VA_ARGS__)
+	#define ARGS19(o, t, ...) ARG_EXPR_##t(o), ARGS18(o + SLOT_##t, __VA_ARGS__)
+	#define ARGS20(o, t, ...) ARG_EXPR_##t(o), ARGS19(o + SLOT_##t, __VA_ARGS__)
+
+	#define _ARGS_PICK(_0, _1, _2, _3, _4, _5, _6, _7, _8, _9  \
+	    , _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, NAME, ...) NAME
+	#define ARGS(o, ...) _ARGS_PICK(, ##__VA_ARGS__, \
+	    ARGS20, ARGS19, ARGS18, ARGS17, ARGS16, ARGS15, ARGS14,\
+	    ARGS13, ARGS12, ARGS11, ARGS10, ARGS9,  ARGS8,  ARGS7, \
+	    ARGS6,  ARGS5,  ARGS4,  ARGS3,  ARGS2,  ARGS1,  ARGS0)(o, ##__VA_ARGS__)
+
+	#define CASE(m, ...) case m: CALL((__VA_ARGS__), (ARGS(0, ##__VA_ARGS__)));
+
+	#define CASES() \
+		CASE(0b1); /* 1.88% */\
+		\
+		/* 1 */\
+		CASE(0b100, int_t);/* 14.58% */\
+		CASE(0b110, float); /* 0.54% */\
+		CASE(0b111, double);/* 0.27% */\
+		\
+		/* 2 */\
+		CASE(0b10000, int_t, int_t);/* 20.52% */\
+		\
+		CASE(0b10010, int_t, float); /* 0.87% */\
+		CASE(0b11000, float, int_t); /* 0.13% */\
+		CASE(0b11010, float, float); /* 0.44% */\
+		\
+		CASE(0b10011, int_t,double);\
+		CASE(0b11100,double, int_t);\
+		CASE(0b11111,double,double);\
+		\
+		/* 3 */\
+		CASE(0b1000000, int_t, int_t, int_t);\
+		\
+		CASE(0b1000010, int_t, int_t, float);\
+		CASE(0b1001010, int_t, float, float);\
+		CASE(0b1101010, float, float, float);\
+		\
+		CASE(0b1000011, int_t, int_t,double);\
+		CASE(0b1001111, int_t,double,double);\
+		CASE(0b1111111,double,double,double);\
+		\
+		/* 4 */\
+		CASE(0b100000000, int_t, int_t, int_t, int_t);\
+		\
+		CASE(0b100000010, int_t, int_t, int_t, float);\
+		CASE(0b100001010, int_t, int_t, float, float);\
+		CASE(0b100101010, int_t, float, float, float);\
+		CASE(0b110101010, float, float, float, float);\
+		\
+		CASE(0b100000011, int_t, int_t, int_t,double);\
+		CASE(0b100001111, int_t, int_t,double,double);\
+		CASE(0b100111111, int_t,double,double,double);\
+		CASE(0b111111111,double,double,double,double);\
+		/* real functions, mixed args */\
+		CASE(0b100001000, int_t, int_t, float, int_t);\
+		\
+		/* 5 */\
+		CASE(0b10000000000, int_t, int_t, int_t, int_t, int_t); /* 7.76% */\
+		CASE(0b10000001000, int_t, int_t, int_t, float, int_t); /* 0.03% */\
+		CASE(0b10000101010, int_t, int_t, float, float, float); /* 0.07% */\
+		CASE(0b10010101010, int_t, float, float, float, float); /* 0.34% */\
+		CASE(0b11010101010, float, float, float, float, float); /* 0.03% */\
+		\
+		CASE(0b10000001111, int_t, int_t, int_t,double,double); /* 0.07% */\
+		CASE(0b10011111111, int_t,double,double,double,double); /* 0.34% */\
+		\
+		/* 6 */\
+		CASE(0b1000000000000, int_t, int_t, int_t, int_t, int_t, int_t); /* 3.33% */\
+		CASE(0b1000000001000, int_t, int_t, int_t, int_t, float, int_t); /* 0.03% */\
+		CASE(0b1000000001010, int_t, int_t, int_t, int_t, float, float); /* 0.03% */\
+		CASE(0b1000010101010, int_t, int_t, float, float, float, float); /* 0.17% */\
+		CASE(0b1001010000000, int_t, float, float, int_t, int_t, int_t); /* 0.03% */\
+		CASE(0b1001010001010, int_t, float, float, int_t, float, float); /* 0.03% */\
+		CASE(0b1001010101010, int_t, float, float, float, float, float); /* 0.03% */\
+		CASE(0b1101010101010, float, float, float, float, float, float); /* 0.13% */\
+		\
+		CASE(0b1000011111111, int_t, int_t,double,double,double,double); /* 0.17% */\
+		CASE(0b1001111000000, int_t,double,double, int_t, int_t, int_t); /* 0.03% */\
+		CASE(0b1001111001111, int_t,double,double, int_t,double,double); /* 0.03% */\
+		CASE(0b1111111111111,double,double,double,double,double,double); /* 0.07% */\
+		\
+		CASE(1 << 7*2, int_t, int_t, int_t, int_t, int_t, int_t, int_t); /* 1.95% */\
+		CASE(1 << 8*2, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t); /* 1.38% */\
+		CASE(1 << 9*2, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t); /* 0.97% */\
+		CASE(1 <<10*2, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t); /* 0.60% */\
+		CASE(1 <<11*2, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t); /* 0.40% */\
+		CASE(1 <<12*2, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t); /* 0.34% */\
+
+#	if __generic64__
+
 static
 void x64_call(ret_t *r, word arg[], int fmask, void* function, int type)
 {
@@ -904,7 +1023,7 @@ void x64_call(ret_t *r, word arg[], int fmask, void* function, int type)
 	switch (type) {
 		case TINT8:  case TINT16:  case TINT32:
 		case TUINT8: case TUINT16: case TUINT32: case TUINT64:
-		case TVPTR:  case TBOOL:  // assert (sizeof(void*) == sizeof(uint64_t))
+		case TVPTR:  case TBOOL:   // assert (sizeof(void*) == sizeof(uint64_t))
 		case TSTRING:case TSTRINGWIDE: // strings == void*
 			rtype = TINT64;
 			break;
@@ -928,115 +1047,20 @@ void x64_call(ret_t *r, word arg[], int fmask, void* function, int type)
 				((double(*)variables) function) values;\
 				return; \
 		}
+	// E("%d call %p", type, fmask);
 
 	switch (fmask) {
-	case 0b1: CALL((), ());
-	// 1
-	case 0b100: CALL((int_t), (argi[ 0]));
-	case 0b110: CALL((float), (argf( 0)));
-	case 0b111: CALL((double),(argd( 0)));
-
-	// 2
-	case 0b10000: CALL((int_t, int_t), (argi[ 0], argi[ 1]));
-	case 0b10010: CALL((int_t, float), (argi[ 0], argf( 1)));
-	case 0b11000: CALL((float, int_t), (argf( 0), argi[ 1]));
-	case 0b11010: CALL((float, float), (argf( 0), argf( 1)));
-
-	case 0b10011: CALL((int_t, double), (argi[ 0], argd( 1)));
-	case 0b11111: CALL((double,double), (argd( 0), argd( 1)));
-
-	// 3
-	case 0b1000000: CALL((int_t, int_t, int_t), (argi[ 0], argi[ 1], argi[ 2]));
-	case 0b1000010: CALL((int_t, int_t, float), (argi[ 0], argi[ 1], argf( 2)));
-	case 0b1001010: CALL((int_t, float, float), (argi[ 0], argf( 1), argf( 2)));
-	case 0b1101010: CALL((float, float, float), (argf( 0), argf( 1), argf( 2)));
-
-	case 0b1000011: CALL(( int_t, int_t,double), (argi[ 0], argi[ 1], argd( 2)));
-	case 0b1001111: CALL(( int_t,double,double), (argi[ 0], argd( 1), argd( 2)));
-	case 0b1111111: CALL((double,double,double), (argd( 0), argd( 1), argd( 2)));
-
-	// 4
-	case 0b100000000: CALL((int_t, int_t, int_t, int_t), (argi[ 0], argi[ 1], argi[ 2], argi[ 3]));
-	case 0b100000010: CALL((int_t, int_t, int_t, float), (argi[ 0], argi[ 1], argi[ 2], argf( 3)));
-	case 0b100001000: CALL((int_t, int_t, float, int_t), (argi[ 0], argi[ 1], argf( 2), argi[ 3]));
-	case 0b100001010: CALL((int_t, int_t, float, float), (argi[ 0], argi[ 1], argf( 2), argf( 3)));
-	case 0b100101010: CALL((int_t, float, float, float), (argi[ 0], argf( 1), argf( 2), argf( 3)));
-	case 0b110101010: CALL((float, float, float, float), (argf( 0), argf( 1), argf( 2), argf( 3)));
-
-	case 0b100000011: CALL(( int_t, int_t, int_t,double), (argi[ 0], argi[ 1], argi[ 2], argd( 3)));
-	case 0b100001111: CALL(( int_t, int_t,double,double), (argi[ 0], argi[ 1], argd( 2), argd( 3)));
-	case 0b100111111: CALL(( int_t,double,double,double), (argi[ 0], argd( 1), argd( 2), argd( 3)));
-	case 0b111111111: CALL((double,double,double,double), (argd( 0), argd( 1), argd( 2), argd( 3)));
-
-	// 5
-	case 0b10000000000: CALL((int_t, int_t, int_t, int_t, int_t), (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4])); //  7.76%
-	case 0b10000001000: CALL((int_t, int_t, int_t, float, int_t), (argi[ 0], argi[ 1], argi[ 2], argf( 3), argi[ 4])); //  0.03%
-	case 0b10000101010: CALL((int_t, int_t, float, float, float), (argi[ 0], argi[ 1], argf( 2), argf( 3), argf( 4))); //  0.07%
-	case 0b10010101010: CALL((int_t, float, float, float, float), (argi[ 0], argf( 1), argf( 2), argf( 3), argf( 4))); //  0.34%
-	case 0b11010101010: CALL((float, float, float, float, float), (argf( 0), argf( 1), argf( 2), argf( 3), argf( 4))); //  0.03%
-
-	case 0b10000001111: CALL(( int_t, int_t, int_t,double,double), (argi[ 0], argi[ 1], argi[ 2], argd( 3), argd( 4))); //  0.07%
-	case 0b10011111111: CALL(( int_t,double,double,double,double), (argi[ 0], argd( 1), argd( 2), argd( 3), argd( 4))); //  0.34%
-
-	// 6
-	case 0b1000000000000: CALL((int_t, int_t, int_t, int_t, int_t, int_t), (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5])); //  3.33%
-	case 0b1000000001000: CALL((int_t, int_t, int_t, int_t, float, int_t), (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argf( 4), argi[ 5])); //  0.03%
-	case 0b1000000001010: CALL((int_t, int_t, int_t, int_t, float, float), (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argf( 4), argf( 5))); //  0.03%
-	case 0b1000010101010: CALL((int_t, int_t, float, float, float, float), (argi[ 0], argi[ 1], argf( 2), argf( 3), argf( 4), argf( 5))); //  0.17%
-	case 0b1001010000000: CALL((int_t, float, float, int_t, int_t, int_t), (argi[ 0], argf( 1), argf( 2), argi[ 3], argi[ 4], argi[ 5])); //  0.03%
-	case 0b1001010001010: CALL((int_t, float, float, int_t, float, float), (argi[ 0], argf( 1), argf( 2), argi[ 3], argf( 4), argf( 5))); //  0.03%
-	case 0b1001010101010: CALL((int_t, float, float, float, float, float), (argi[ 0], argf( 1), argf( 2), argf( 3), argf( 4), argf( 5))); //  0.03%
-	case 0b1101010101010: CALL((float, float, float, float, float, float), (argf( 0), argf( 1), argf( 2), argf( 3), argf( 4), argf( 5))); //  0.13%
-
-	case 0b1000011111111: CALL(( int_t, int_t,double,double,double,double), (argi[ 0], argi[ 1], argd( 2), argd( 3), argd( 4), argd( 5))); //  0.17%
-	case 0b1001111000000: CALL(( int_t,double,double, int_t, int_t, int_t), (argi[ 0], argd( 1), argd( 2), argi[ 3], argi[ 4], argi[ 5])); //  0.03%
-	case 0b1001111001111: CALL(( int_t,double,double, int_t,double,double), (argi[ 0], argd( 1), argd( 2), argi[ 3], argd( 4), argd( 5))); //  0.03%
-	case 0b1111111111111: CALL((double,double,double,double,double,double), (argd( 0), argd( 1), argd( 2), argd( 3), argd( 4), argd( 5))); //  0.07%
-
-
-	// additional cases
-	case (1 << 7*2): //  1.95%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6]));
-	case (1 << 8*2): //  1.38%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7]));
-	case (1 << 9*2): //  0.97%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8]));
-	case (1 <<10*2): //  0.60%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9]));
-	case (1 <<11*2): //  0.40%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9], argi[10]));
-	case (1 <<12*2): //  0.34%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9], argi[10], argi[11]));
-	case (1 <<13*2): //  0.13%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9], argi[10], argi[11], argi[12]));
-	case (1 <<15*2): //  0.07%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t, int_t, int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9], argi[10], argi[11], argi[12], argi[13], argi[14]));
-
-	default: E("Unsupported parameters count %p for ffi function %d", fmask, type);
+		CASES()
+	default: E("Unsupported parameters count(%d) for ffi function: %x", (31 - __builtin_clz(fmask)) / 2, fmask);
 	};
 }
 
-#elif __generic32__ // includes __mips__, __wasm32__, __powerpc__
+#	elif __generic32__ // includes __mips__, __wasm32__, __powerpc__
+
+	#define SLOT_int_t  1
+	#define SLOT_float  1
+	#define SLOT_double 2
+
 // general x32 function caller
 // 	fmask is two-bits width with high bit 1 as a mark
 // 	based on functions list
@@ -1052,10 +1076,10 @@ void x32_call(ret_t *r, word arg[], int fmask, void* function, int type)
 
 	int rtype = type;
 	switch (type) {
-		case TINT8: case TINT16: 
+		case TINT8:  case TINT16: 
 		case TUINT8: case TUINT16: case TUINT32:
-		case TVPTR:   // assert (sizeof(void*) == sizeof(uint32_t))
-		case TSTRING: case TSTRINGWIDE: // strings == void*
+		case TVPTR:  case TBOOL: // assert (sizeof(void*) == sizeof(uint32_t))
+		case TSTRING:case TSTRINGWIDE: // strings == void*
 			rtype = TINT32;
 			break;
 	}
@@ -1080,117 +1104,12 @@ void x32_call(ret_t *r, word arg[], int fmask, void* function, int type)
 		}
 
 	switch (fmask) {
-	case 0b1: // we'll not reach this point, OLVM_ffi call it by itself
-		CALL((), ());
-
-	// 1
-	case 0b100: CALL((int_t), (argi[ 0])); // 14.58%
-	case 0b110: CALL((float), (argf( 0))); //  0.54%
-
-	case 0b111: CALL((double),(argd( 0))); //  0.27%
-
-	// 2
-	case 0b10000: CALL((int_t, int_t), (argi[ 0], argi[ 1])); // 20.52%
-	case 0b10010: CALL((int_t, float), (argi[ 0], argf( 1))); //  0.87%
-	case 0b11000: CALL((float, int_t), (argf( 0), argi[ 1])); //  0.13%
-	case 0b11010: CALL((float, float), (argf( 0), argf( 1))); //  0.44%
-
-	case 0b10011: CALL(( int_t,double),(argi[ 0], argd( 1))); //  0.30%
-	case 0b11111: CALL((double,double),(argd( 0), argd( 2))); //  0.37%
-
-	// 3
-	case 0b1000000: CALL((int_t, int_t, int_t), (argi[ 0], argi[ 1], argi[ 2])); // 21.30%
-	case 0b1000010: CALL((int_t, int_t, float), (argi[ 0], argi[ 1], argf( 2))); //  0.57%
-	case 0b1001010: CALL((int_t, float, float), (argi[ 0], argf( 1), argf( 2))); //  0.37%
-	case 0b1101010: CALL((float, float, float), (argf( 0), argf( 1), argf( 2))); //  0.54%
-
-	case 0b1000011: CALL(( int_t, int_t,double), (argi[ 0], argi[ 1], argd( 2))); //  0.10%
-	case 0b1001111: CALL(( int_t,double,double), (argi[ 0], argd( 1), argd( 3))); //  0.40%
-	case 0b1111111: CALL((double,double,double), (argd( 0), argd( 2), argd( 4))); //  0.47%
-
-	// 4
-	case 0b100000000: CALL((int_t, int_t, int_t, int_t), (argi[ 0], argi[ 1], argi[ 2], argi[ 3])); // 14.41%
-	case 0b100000010: CALL((int_t, int_t, int_t, float), (argi[ 0], argi[ 1], argi[ 2], argf( 3))); //  0.17%
-	case 0b100001000: CALL((int_t, int_t, float, int_t), (argi[ 0], argi[ 1], argf( 2), argi[ 3])); //  0.03%
-	case 0b100001010: CALL((int_t, int_t, float, float), (argi[ 0], argi[ 1], argf( 2), argf( 3))); //  0.13%
-	case 0b100101010: CALL((int_t, float, float, float), (argi[ 0], argf( 1), argf( 2), argf( 3))); //  0.40%
-	case 0b110101010: CALL((float, float, float, float), (argf( 0), argf( 1), argf( 2), argf( 3))); //  0.40%
-
-	case 0b100000011: CALL(( int_t, int_t, int_t,double), (argi[ 0], argi[ 1], argi[ 2], argd( 3))); //  0.03%
-	case 0b100001111: CALL(( int_t, int_t,double,double), (argi[ 0], argi[ 1], argd( 2), argd( 4))); //  0.07%
-	case 0b100111111: CALL(( int_t,double,double,double), (argi[ 0], argd( 1), argd( 3), argd( 5))); //  0.40%
-	case 0b111111111: CALL((double,double,double,double), (argd( 0), argd( 2), argd( 4), argd( 6))); //  0.24%
-
-	// 5
-	case 0b10000000000: CALL((int_t, int_t, int_t, int_t, int_t), (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4])); //  7.76%
-	case 0b10000001000: CALL((int_t, int_t, int_t, float, int_t), (argi[ 0], argi[ 1], argi[ 2], argf( 3), argi[ 4])); //  0.03%
-	case 0b10000101010: CALL((int_t, int_t, float, float, float), (argi[ 0], argi[ 1], argf( 2), argf( 3), argf( 4))); //  0.07%
-	case 0b10010101010: CALL((int_t, float, float, float, float), (argi[ 0], argf( 1), argf( 2), argf( 3), argf( 4))); //  0.34%
-	case 0b11010101010: CALL((float, float, float, float, float), (argf( 0), argf( 1), argf( 2), argf( 3), argf( 4))); //  0.03%
-
-	case 0b10000001111: CALL(( int_t, int_t, int_t,double,double), (argi[ 0], argi[ 1], argi[ 2], argd( 3), argd( 5))); //  0.07%
-	case 0b10011111111: CALL(( int_t,double,double,double,double), (argi[ 0], argd( 1), argd( 3), argd( 5), argd( 7))); //  0.34%
-
-	// 6
-	case 0b1000000000000: CALL((int_t, int_t, int_t, int_t, int_t, int_t), (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5])); //  3.33%
-	case 0b1000000001000: CALL((int_t, int_t, int_t, int_t, float, int_t), (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argf( 4), argi[ 5])); //  0.03%
-	case 0b1000000001010: CALL((int_t, int_t, int_t, int_t, float, float), (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argf( 4), argf( 5))); //  0.03%
-	case 0b1000010101010: CALL((int_t, int_t, float, float, float, float), (argi[ 0], argi[ 1], argf( 2), argf( 3), argf( 4), argf( 5))); //  0.17%
-	case 0b1001010000000: CALL((int_t, float, float, int_t, int_t, int_t), (argi[ 0], argf( 1), argf( 2), argi[ 3], argi[ 4], argi[ 5])); //  0.03%
-	case 0b1001010001010: CALL((int_t, float, float, int_t, float, float), (argi[ 0], argf( 1), argf( 2), argi[ 3], argf( 4), argf( 5))); //  0.03%
-	case 0b1001010101010: CALL((int_t, float, float, float, float, float), (argi[ 0], argf( 1), argf( 2), argf( 3), argf( 4), argf( 5))); //  0.03%
-	case 0b1101010101010: CALL((float, float, float, float, float, float), (argf( 0), argf( 1), argf( 2), argf( 3), argf( 4), argf( 5))); //  0.13%
-
-	case 0b1000011111111: CALL(( int_t, int_t,double,double,double,double), (argi[ 0], argi[ 1], argd( 2), argd( 4), argd( 6), argd( 8))); //  0.17%
-	case 0b1001111000000: CALL(( int_t,double,double, int_t, int_t, int_t), (argi[ 0], argd( 1), argd( 3), argi[ 5], argi[ 6], argi[ 7])); //  0.03%
-	case 0b1001111001111: CALL(( int_t,double,double, int_t,double,double), (argi[ 0], argd( 1), argd( 3), argi[ 5], argd( 6), argd( 8))); //  0.03%
-	case 0b1111111111111: CALL((double,double,double,double,double,double), (argd( 0), argd( 2), argd( 4), argd( 6), argd( 8), argd(10))); //  0.07%
-
-	// additional cases
-	case (1 << 7*2): //  1.95%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6]));
-	case (1 << 8*2): //  1.38%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7]));
-	case (1 << 9*2): //  0.97%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8]));
-	case (1 <<10*2): //  0.60%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9]));
-	case (1 <<11*2): //  0.40%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9], argi[10]));
-	case (1 <<12*2): //  0.34%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9], argi[10], argi[11]));
-	case (1 <<13*2): //  0.13%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9], argi[10], argi[11], argi[12]));
-	case (1 <<15*2): //  0.07%
-		CALL((int_t, int_t, int_t, int_t, int_t, int_t, int_t, int_t,
-		      int_t, int_t, int_t, int_t, int_t, int_t, int_t),
-		     (argi[ 0], argi[ 1], argi[ 2], argi[ 3], argi[ 4], argi[ 5], argi[ 6], argi[ 7],
-			  argi[ 8], argi[ 9], argi[10], argi[11], argi[12], argi[13], argi[14]));
-
-
-	default: E("Unsupported parameters count for ffi function: %d",
-				(31 - __builtin_clz(fmask)) / 2);
-		return;
+		CASES()
+	default: E("Unsupported parameters count for ffi function: %d", (31 - __builtin_clz(fmask)) / 2);
 	};
 }
 
+#	endif
 #endif
 // -- end of assembly part ------------------------------------------------------------
 // ------------------------------------------------------------------------------------
