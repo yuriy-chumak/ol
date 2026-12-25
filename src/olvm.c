@@ -6174,6 +6174,17 @@ size_t get_nat(unsigned char** hp)
 	return nat;
 }
 
+static inline float get_float(const void *p) {
+    float x;
+    memcpy(&x, p, sizeof x);
+    return x;
+}
+static inline double get_double(const void *p) {
+    double x;
+    memcpy(&x, p, sizeof x);
+    return x;
+}
+
 // возвращает новый топ стека
 static
 word* deserialize(word *ptrs, int nobjs, unsigned char *bootstrap, word* fp)
@@ -6271,17 +6282,17 @@ word* deserialize(word *ptrs, int nobjs, unsigned char *bootstrap, word* fp)
 	(defined(__ARMEB__) || defined(__THUMBEB__) || defined(__AARCH64EB__) || defined(_MIBSEB) || defined(__MIBSEB) || defined(__MIBSEB__))
 				// assert size == 4 || size == 8
 				int s = size;
-				unsigned char *p = fp + size;
+				unsigned char *p = (unsigned char *)(fp+1) + size;
 				while (size--)
 					p[size] = *hp++;
-				t = (size == 4) ? *(float*)fp : *(double*)fp;
+				t = (size == 4) ? get_float(hp) : get_double(hp);
 // is it a little-endian target architecture?
 #elif\
 	(defined(__BYTE_ORDER) && __BYTE_ORDER == __LITTLE_ENDIAN) || \
 	(defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__) ||\
 	(defined(__LITTLE_ENDIAN__)) || \
 	(defined(__ARMEL__) || defined(__THUMBEL__) || defined(__AARCH64EL__) || defined(_MIBSEL) || defined(__MIBSEL) || defined(__MIBSEL__))
-				t = (size == 4) ? *(float*)hp : *(double*)hp;
+				t = (size == 4) ? get_float(hp) : get_double(hp);
 				hp += size;
 #else
 #	error "Unknown target endianness arcitecture"
