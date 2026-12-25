@@ -33,8 +33,8 @@ check: regression-tests
 
 # -----------------------------
 # notifications:
-ok:="$(green) ok $(done)"
-fail:="$(red)fail$(done)"
+ok:="$(green) ✓ $(done)"
+fail:="$(red) ✗ $(done)"
 
 MACHINE ?= $(shell uname -m)
 
@@ -52,27 +52,117 @@ DEV_MODE ?= 0
 #       make call optimization and really run shell.
 
 
-
 # ================================================================
+BOOTLIN ?= /opt/Bootlin/
+
+# $1 = arch (mips | arm | aarch64 | ...)
+# $2 = libc (glibc | musl | uclibc)
+# $3 = dir/suffix (например mips32-glibc, mips-glibc, armv7-musl)
+# $4 = gcc triplet prefix (например mips-buildroot-linux-gnu)
+# $5 = qemu binary (например qemu-mips, qemu-mipsel, qemu-arm)
+define arch-libc-template
+TOOLCHAIN_$(1)_$(2) ?= $(BOOTLIN)/$(3)
+CC_$(1)_$(2)        ?= $$(TOOLCHAIN_$(1)_$(2))/bin/$(4)-gcc
+SYSROOT_$(1)_$(2)   ?= $$(TOOLCHAIN_$(1)_$(2))/$(4)/sysroot
+QEMU_$(1)_$(2)      ?= $(5) -L $$(SYSROOT_$(1)_$(2))
+CFLAGS_$(1)_$(2)    ?= $(6)
+
+ifneq ($$(wildcard $$(CC_$(1)_$(2))),)
+ifneq ($$(if $$(strip $(5)),$$(shell command -v $(5) 2>/dev/null),1),)
+HAVE_$(1)_$(2) ?= $$(if $$(HAVE_$(1)),$$(HAVE_$(1)),$$(HAVE_PLATFORM))
+endif
+endif
+HAVE_$(1)_$(2) ?= 0
+
+tmp/%-$(3)-debug: CC=$$(CC_$(1)_$(2))
+tmp/%-$(3)-debug: $$(TEST_DEPS)
+	$$(call build-olvm,$$@,$$(TEST_CFLAGS_DEBUG) $$(CFLAGS_$(1)_$(2)) $$(OLVM_EXPORT))
+
+tmp/%-$(3)-release: CC=$$(CC_$(1)_$(2))
+tmp/%-$(3)-release: $$(TEST_DEPS)
+	$$(call build-olvm,$$@,$$(TEST_CFLAGS_RELEASE) $$(CFLAGS_$(1)_$(2)) $$(OLVM_EXPORT))
+
+ifeq ($$(DEV_MODE)$$(HAVE_$(1)_$(2)),11)
+olvm-binaries: $$(if $$(filter 1,$$(DEV_MODE))$$(filter 1,$$(HAVE_$(1))),tmp/olvm-$(3)-debug tmp/olvm-$(3)-release)
+endif
+
+
+# subheader and columns
+test-matrix-subheader-$(1): test-matrix-subheader-$(1)-$(2)
+test-matrix-subheader-$(1)-$(2):
+ifeq ($$(DEV_MODE)$$(HAVE_$(1)_$(2)),11)
+	@printf '| %-6s' $(2)
+endif
+
+test-matrix-columns-$(1): test-matrix-columns-$(1)-$(2)
+test-matrix-columns-$(1)-$(2):
+ifeq ($$(DEV_MODE)$$(HAVE_$(1)_$(2)),11)
+	@printf '%s' "| d · r "
+endif
+
+
+# run tests
+scmtest-$(1)-$(2):
+ifeq ($$(DEV_MODE)$$(HAVE_$(1)_$(2)),11)
+	$$(call test-scm,$$(TEST),$$(QEMU_$(1)_$(2)),tmp/olvm-$(3)-debug,debug)
+	$$(call test-scm,$$(TEST),$$(QEMU_$(1)_$(2)),tmp/olvm-$(3)-release,release)
+endif
+
+scmtest: scmtest-$(1)
+scmtest-$(1): scmtest-$(1)-$(2)
+endef
+
+# header
+define arch-header-template
+
+test-matrix-header-$(1):
+ifeq ($$(DEV_MODE),1)
+	@w=$$$$(( 8 * $$(words $$(filter 1,$$(foreach l,$(3),$$(HAVE_$(1)_$$(l))))) - 2 )); printf '| %-*s' "$$$$w" '$(2)'
+endif
+
+test-matrix-header: test-matrix-header-$(1)
+test-matrix-subheader: test-matrix-subheader-$(1)
+test-matrix-columns: test-matrix-columns-$(1)
+endef
+
+# -------------------------------------------
 # tier 1
--include extras/platforms/i86.mk
+-include extras/platforms/host.mk
+-include extras/platforms/x86-32.mk
+-include extras/platforms/x86-64.mk
 -include extras/platforms/aarch64.mk
+-include extras/platforms/aarch64-be.mk
+-include extras/platforms/armv5.mk
+
+-include extras/platforms/armv7hf.mk
+
+
 # tier 2
--include extras/platforms/riscv64.mk
--include extras/platforms/arm.mk
-# mips linux
--include extras/platforms/mips.mk
--include extras/platforms/mipsel.mk
-# ppc linux
--include extras/platforms/ppc.mk
--include extras/platforms/ppcle64.mk
-# sparc 64
--include extras/platforms/sparc64.mk
-# additional architectures
--include extras/platforms/alpha.mk
--include extras/platforms/s390x.mk
-# x86 win(e)
--include extras/platforms/win(e).mk
+# -include extras/platforms/riscv64.mk
+# -include extras/platforms/arm.mk
+
+# # mips linux
+# -include extras/platforms/mips.mk         # mips 32
+# -include extras/platforms/mips64.mk       # mips 64
+# -include extras/platforms/mips64-n32.mk   # mips 64, but 32 pointers (good for ffi tests)
+
+# -include extras/platforms/mipsel.mk       # mipsel 32
+# -include extras/platforms/mipsel64.mk     # mipsel 64
+# -include extras/platforms/mips64el-n32.mk # mipsel 64, but 32 pointers (good for ffi tests)
+
+# # ppc linux
+# -include extras/platforms/ppc.mk
+# -include extras/platforms/ppc64.mk
+# -include extras/platforms/ppcle64.mk
+
+# # sparc 64
+# -include extras/platforms/sparc64.mk
+
+# # additional architectures
+# -include extras/platforms/alpha.mk
+# -include extras/platforms/s390x.mk
+# # x86 win(e)
+# -include extras/platforms/win(e).mk
 
 # -------------------------------------------
 
@@ -109,13 +199,19 @@ define notify
 	     -d "{'session':$(SESSION), 'runner':'$(RUNNER)', 'version':$(VERSION), 'name':'$1', 'os':'$2', 'platform':'$3', 'target':'$4', 'status':$5}"
 endef
 
+# $1 - test file
+# $2 - qemu or wine (launcher)
+# $3 - test binary
+# $4 - build type (debug / release)
+# $5 - suffix (.exe)
+# $6 - diff options
 define test-scm # testfile wine-or-something executable platform debug/release executable-suffix diff-options # TEST=test-filename
-	echo "$1:$2:$3:$4:$5:$6:$7" >> tmp/check.log;\
-	if ([ -f $3-$4-$5$6 ]); then\
-	    echo "    $2 $3-$4-$5$6 repl --home=libraries:$(TEST_HOME) $1" >> tmp/check.log;\
-	    if ([ -f $1.in ] && $2 $3-$4-$5$6 repl --home=libraries:$(TEST_HOME) $1 <$1.in 2>&1 \
-	                     || $2 $3-$4-$5$6 repl --home=libraries:$(TEST_HOME) $1 2>&1) \
-	            | diff $7 - $1.ok >/dev/null; then\
+	echo "$3 : $4 : $5 : $6 : $7 - $1 : $2" >> tmp/check.log;\
+	if ([ -f $3$5 ]); then\
+	    echo "    $2  $3$5 repl --home=libraries:$(TEST_HOME) $1" >> tmp/check.log;\
+	    if ([ -f $1.in ] && $2 $3$5 repl --home=libraries:$(TEST_HOME) $1 <$1.in 2>&1 \
+	                     || $2 $3$5 repl --home=libraries:$(TEST_HOME) $1 2>&1) \
+	            | diff $6 - $1.ok >/dev/null; then\
 	        printf \|$(ok) ;\
 	        $(call notify,$1,$(or $(OS),Linux),$(or $(PLATFORM),$4),$5,1) ;\
 	    else \
@@ -133,11 +229,9 @@ endef
 ifeq ($(DEV_MODE),0)   # native binaries
 	$(call test-scm,$^,,tmp/$(EXECUTABLE),native,debug)
 	$(call test-scm,$^,,tmp/$(EXECUTABLE),native,release)
-	printf "|"
 else                # multiplatform mode
 	TEST=$^ $(MAKE) -s scmtest
 endif
-	printf "\n"
 
 # -- bin <- bin.ok ------------------------------------------
 # define bintestok
@@ -195,7 +289,7 @@ define table-header
 	printf "|\n"
 
 	: header line 2
-	printf "|%-$1s " "Test"
+	printf "|%-$1s " ""
 	if [ "$(DEV_MODE)" = "1" ]; \
 	then \
 	: main development platform, special case;\
@@ -204,7 +298,19 @@ define table-header
 	: regular platform ;\
 		printf "|dbg.|rel." ;\
 	fi
-	printf "\n"
+	printf "|\n"
+
+	: header line 3
+	printf "|%-$1s " "    Test Name:"
+	if [ "$(DEV_MODE)" = "1" ]; \
+	then \
+	: main development platform, special case;\
+		$(MAKE) -s test-matrix-columns;\
+	else \
+	: regular platform ;\
+		printf "|dbg.|rel." ;\
+	fi
+	printf "|\n"
 endef
 
 # return 1 if test failed, check test running with unique id
@@ -219,6 +325,7 @@ tests:
 	      printf "|%-$(F1LEN)s " "$$F" |sed 's/ /*/; s/ /./g; s/*/ /' ;\
 	      FAILMARK=$(FAILMARK) EXECUTABLE=$(EXECUTABLE) RUNNER=$(RUNNER) SESSION=$(SESSION) VERSION=$(VERSION) \
 	         $(MAKE) -s -B $$F.ok;\
+	      printf "|\n";\
 	   fi ;\
 	done
 	case `test -f $(FAILMARK); echo $$?` in\
