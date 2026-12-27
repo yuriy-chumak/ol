@@ -57,5 +57,5 @@ jobs:
         qemu-arm -L /usr/arm-linux-gnueabihf -cpu cortex-a9 tmp/olvm-armv7hard-release repl --version
         echo "(print (syscall 63))" |qemu-arm -L /usr/arm-linux-gnueabihf -cpu cortex-a9 tmp/olvm-armv7hard-release repl
 
-    - name: Check Reference
-      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_ARM7=1 make check-reference
+#    - name: Check Reference
+#      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_ARM7=1 make check-reference

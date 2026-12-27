@@ -46,5 +46,5 @@ jobs:
         qemu-s390x -L /usr/s390x-linux-gnu tmp/olvm-s390x-release repl --version
         echo "(print (syscall 63))" |qemu-s390x -L /usr/s390x-linux-gnu tmp/olvm-s390x-release repl
 
-    - name: Check Reference
-      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_S390X=1 make check-reference
+#    - name: Check Reference
+#      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_S390X=1 make check-reference

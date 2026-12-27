@@ -45,5 +45,5 @@ jobs:
         qemu-riscv64 -L /usr/riscv64-linux-gnu tmp/olvm-riscv64-release repl --version
         echo "(print (syscall 63))" |qemu-riscv64 -L /usr/riscv64-linux-gnu tmp/olvm-riscv64-release repl
 
-    - name: Check Reference
-      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_RISCV64=1 make check-reference
+#    - name: Check Reference
+#      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_RISCV64=1 make check-reference

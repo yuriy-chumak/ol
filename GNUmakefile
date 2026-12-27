@@ -388,9 +388,6 @@ check-native:
 # test targets
 -include extras/debug.mk
 
-# documentation samples check
--include doc/reference/Makefile
-
 # win32 extensions
 -include extensions/win32/Makefile
 

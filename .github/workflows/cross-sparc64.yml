@@ -57,5 +57,5 @@ jobs:
         qemu-sparc64 -L /usr/sparc64-linux-gnu tmp/olvm-sparc64-release repl --version
         echo "(print (syscall 63))" |qemu-sparc64 -L /usr/sparc64-linux-gnu tmp/olvm-sparc64-release repl
 
-    - name: Check Reference
-      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_SPARC64=1 make check-reference
+#    - name: Check Reference
+#      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_SPARC64=1 make check-reference

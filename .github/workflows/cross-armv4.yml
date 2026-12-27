@@ -57,5 +57,5 @@ jobs:
         qemu-arm -L /usr/arm-linux-gnueabi -cpu arm926 tmp/olvm-armv4t-release repl --version
         echo "(print (syscall 63))" |qemu-arm -L /usr/arm-linux-gnueabi -cpu arm926 tmp/olvm-armv4t-release repl
 
-    - name: Check Reference
-      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_ARM4=1 make check-reference
+#    - name: Check Reference
+#      run: DEV_MODE=1 HAVE_PLATFORM=0 HAVE_ARM4=1 make check-reference

@@ -72,6 +72,7 @@ HAVE_$(1)_$(2) ?= $$(if $$(HAVE_$(1)),$$(HAVE_$(1)),$$(HAVE_PLATFORM))
 endif
 endif
 HAVE_$(1)_$(2) ?= 0
+# $$(info HAVE_$(1)_$(2) = $$(HAVE_$(1)_$(2)))
 
 tmp/%-$(3)-debug: CC=$$(CC_$(1)_$(2))
 tmp/%-$(3)-debug: $$(TEST_DEPS)
@@ -89,34 +90,38 @@ endif
 # subheader and columns
 test-matrix-subheader-$(1): test-matrix-subheader-$(1)-$(2)
 test-matrix-subheader-$(1)-$(2):
-ifeq ($$(DEV_MODE)$$(HAVE_$(1)_$(2)),11)
-	@printf '| %-6s' $(2)
-endif
+	@if [ "$$(DEV_MODE)$$(HAVE_$(1)_$(2))" = "11" ]; then \
+	    printf '| %-6s' $(2); \
+	fi
 
 test-matrix-columns-$(1): test-matrix-columns-$(1)-$(2)
 test-matrix-columns-$(1)-$(2):
-ifeq ($$(DEV_MODE)$$(HAVE_$(1)_$(2)),11)
-	@printf '%s' "| d · r "
-endif
+	@if [ "$$(DEV_MODE)$$(HAVE_$(1)_$(2))" = "11" ]; then \
+	    printf '%s' "| d · r "; \
+	fi
 
 
 # run tests
 scmtest-$(1)-$(2):
-ifeq ($$(DEV_MODE)$$(HAVE_$(1)_$(2)),11)
-	$$(call test-scm,$$(TEST),$(1),$(2),$$(QEMU_$(1)_$(2)),tmp/olvm-$(3)-debug,debug)
-	$$(call test-scm,$$(TEST),$(1),$(2),$$(QEMU_$(1)_$(2)),tmp/olvm-$(3)-release,release)
-endif
+	@if [ "$$(DEV_MODE)$$(HAVE_$(1)_$(2))" = "11" ]; then \
+	    $$(call test-scm,$$(TEST),$(1),$(2),$$(QEMU_$(1)_$(2)),tmp/olvm-$(3)-debug,debug); \
+	    $$(call test-scm,$$(TEST),$(1),$(2),$$(QEMU_$(1)_$(2)),tmp/olvm-$(3)-release,release); \
+	fi
 
 scmtest: scmtest-$(1)
 scmtest-$(1): scmtest-$(1)-$(2)
 endef
 
 # header
-define arch-header-template
+test-matrix-header:
+test-matrix-subheader:
+test-matrix-columns:
 
+define arch-header-template
 test-matrix-header-$(1):
 ifeq ($$(DEV_MODE),1)
-	@w=$$$$(( 9 * $$(words $$(filter 1,$$(foreach l,$(3),$$(HAVE_$(1)_$$(l))))) - 2 )); printf '|%-*s' "$$$$w" '$(2)'
+	@#w=$$$$(( 8 * $$(words $$(filter 1,$$(foreach l,$(3),$$(HAVE_$(1)_$$(l))))) - 1 )); echo "$$$$w" '$(1) $(2)'
+	@w=$$$$(( 8 * $$(words $$(filter 1,$$(foreach l,$(3),$$(HAVE_$(1)_$$(l))))) - 1 )); [ "$$$$w" -gt -1 ] && printf '|%-*s' "$$$$w" '$(2)' || true
 endif
 
 test-matrix-header: test-matrix-header-$(1)
