@@ -57,6 +57,7 @@
 
 #include <string.h>
 #include <unistd.h>
+#include <stddef.h>
 
 // alloca
 #if defined(__linux__) || defined(__APPLE__)

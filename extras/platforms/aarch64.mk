@@ -1,5 +1,5 @@
 # headers
-$(eval $(call arch-header-template,AARCH64,aarch64,glibc musl uclibc))
+$(eval $(call arch-header-template,AARCH64, aarch64,glibc musl uclibc))
 
 # tests
 $(eval $(call arch-libc-template,AARCH64,glibc,aarch64-glibc,aarch64-buildroot-linux-gnu,qemu-aarch64))

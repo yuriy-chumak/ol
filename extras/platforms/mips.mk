@@ -1,5 +1,5 @@
 # headers
-$(eval $(call arch-header-template,MIPS,mips,glibc musl uclibc))
+$(eval $(call arch-header-template,MIPS, mips,glibc musl uclibc))
 
 # tests
 $(eval $(call arch-libc-template,MIPS,glibc,mips32-glibc,mips-buildroot-linux-gnu,qemu-mips))
