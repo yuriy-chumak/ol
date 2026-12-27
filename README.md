@@ -50,23 +50,22 @@ Detailed `2.7` test matrix with results for each test across different platforms
 [![sparc 64 status](https://github.com/yuriy-chumak/ol/actions/workflows/cross-sparc64.yml/badge.svg)](https://github.com/yuriy-chumak/ol/actions/workflows/cross-sparc64.yml)
 [![s390x 64 status](https://github.com/yuriy-chumak/ol/actions/workflows/cross-s390x.yml/badge.svg)](https://github.com/yuriy-chumak/ol/actions/workflows/cross-s390x.yml)
 
-<a href="https://iaaa.port0.org/ol/test-matrix#3.0"><img align="right" style="margin: 10px; " src="doc/img/test-matrix.png"></a>
+<a href="https://iaaa.port0.org/ol/test-matrix3"><img align="right" style="margin: 10px; " src="doc/img/test-matrix.png"></a>
 
-Every code change is automatically tested for regressions using GitHub Actions and our own testing machine. It includes a set of
-core language <a href="tests/">
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix%2Fstatus-3.0.json%3Frunner%3DLANGUAGE&label=test%20suite&version=3.0" alt="test suite"></a>,
-rosettacode <a href="tests/rosettacode/">
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix%2Fstatus-3.0.json%3Frunner%3DROSETTACODE&label=examples&version=3.0" alt="examples"></a>,
-FFI
+Every code change is automatically tested for regressions using GitHub Actions and our own testing machine.
+It includes:  
+<a href="tests/">
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix3%2Fstatus.json%3Frunner%3DLANGUAGE&label=base%20test%20suite" alt="test suite"></a>,
+<a href="tests/rosettacode/">
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix3%2Fstatus.json%3Frunner%3DROSETTACODE&label=rosettacode%20examples" alt="examples"></a>,
 <a href="tests/ffi/">
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix%2Fstatus-3.0.json%3Frunner%3DFFI-Tier-1&label=tier-1%20tests&version=3.0" alt="ffi tests"></a>
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix3%2Fstatus.json%3Frunner%3DFFI-Tier-1&label=ffi%20tier-1%20tests" alt="ffi tests"></a>
 <a href="tests/ffi/">
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix%2Fstatus-3.0.json%3Frunner%3DFFI-Tier-2&label=tier-2%20tests&version=3.0" alt="ffi tests"></a>,
-and language
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix3%2Fstatus.json%3Frunner%3DFFI-Tier-2&label=ffi%20tier-2%20tests" alt="ffi tests"></a>,
 <a href="doc/reference/README.md">
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix%2Fstatus-3.0.json%3Frunner%3DREFERENCE&label=functions%20reference&version=3.0" alt="ffi tests"></a>.
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fiaaa.port0.org%2Fol%2Ftest-matrix3%2Fstatus.json%3Frunner%3DREFERENCE&label=language%20reference" alt="ffi tests"></a>.
 
-Detailed `3.0` test matrix with results for each test across different platforms is available on a [separate web page](https://iaaa.port0.org/ol/test-matrix#3.0) (follow the link or click the preview image to open it).
+Detailed `3.0` test matrix with results for each test across different platforms is available on a [separate web page](https://iaaa.port0.org/ol/test-matrix3) (follow the link or click the preview image to open it).
 (`2.7` test matrix can be found [here](https://iaaa.port0.org/ol/test-matrix#2.7))
 
 ---
