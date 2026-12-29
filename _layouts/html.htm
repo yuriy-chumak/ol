@@ -222,6 +222,7 @@
             fontSize: 10,
           });
           term.open(document.getElementById("terminal"));
+          term.write("\x1b[37mLoading ol repl binary...\x1b[0m\n");
 
           const fitAddon = new FitAddon.FitAddon();
           term.loadAddon(fitAddon);
@@ -247,6 +248,8 @@
           term.paste = () => { };
           term.onData((data) => {
             if (data === "\x7f" || data === "\b") {
+              if (stdin.length == 0 || stdin.at(-1) == "\r")
+                return;
               while (stdin.length > 0 && (stdin.at(-1) & 0xc0) === 0x80)
                 stdin.pop();
               if (stdin.length > 0)
@@ -338,6 +341,7 @@
   <!-- olvm wasm -->
   <script src="javascripts/crt.js"></script>
   <script>
+    const stdin = [];
     (async () => {
       let repl = await preloadFile("repl");
 
@@ -347,7 +351,6 @@
           runtime.bind(instance);
           runtime.mmap(repl.name, repl.data);
 
-          const stdin = [];
           term.paste = (data) => {
             stdin.push(...encoder.encode(data));
             const lastCr = stdin.lastIndexOf(13);
@@ -355,6 +358,7 @@
               runtime.pushStdin(stdin.splice(0, lastCr + 1));
           };
 
+          term.clear();
           let result = runtime.main("olvm.wasm", "repl", "--interactive", "--home=libraries");
         })
         .catch(console.error);
