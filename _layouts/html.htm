@@ -84,6 +84,24 @@
       }
   </style>
 
+  <!-- additional paperwork -->
+  <style>
+    /* noscript support */
+    noscript {
+      color: orange;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    /* webGL canvas */
+    #glcanvas {
+      /* border: 1px solid gray; */
+      background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'><text x='100' y='50' font-family='Arial' font-size='32' font-weight='bold' font-style='italic' fill='%23888' text-anchor='middle' dominant-baseline='middle' transform='rotate(-15 100 50)'>webGL</text></svg>") center / contain no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
+  </style>
+
   <!-- стили тем -->
   <style>
     :root {
@@ -193,7 +211,7 @@
 
         <!-- terminal emulator -->
         <div id="terminal" class="terminal" style="border: 1px solid gray;">
-          <noscript><b>Looks like you have disabled scripts for this page. Please enable it to continue working with.</b></noscript>
+          <noscript><b>Looks like you have disabled scripts for this page. Without them, the embedded Ol terminal and the automatic execution of examples will not work.</b></noscript>
         </div>
         <script>
           const term = new Terminal({
@@ -247,7 +265,7 @@
         </script>
 
         <!-- webGL canvas -->
-        <canvas id="glcanvas" style="position: absolute; visibility: hidden; pointer-events: none;"></canvas>
+        <canvas id="glcanvas" style="position: absolute; visibility: hidden; pointer-events: none; "></canvas>
         <script>
           const termEl = document.getElementById('terminal');
           const canvasEl = document.getElementById('glcanvas');
@@ -255,13 +273,18 @@
 
           function place() {
             const rect = termEl.getBoundingClientRect();
-            canvasEl.style.left = rect.left + window.scrollX + 'px';
-            canvasEl.style.top = rect.top + window.scrollY + 'px';
-            canvasEl.style.width = rect.width + 'px';
-            canvasEl.style.height = rect.height + 'px';
 
-            canvasEl.width = Math.round(rect.width);
-            canvasEl.height = Math.round(rect.height);
+            const parentRect = canvasEl.offsetParent
+              ? canvasEl.offsetParent.getBoundingClientRect()
+              : { left: -window.scrollX, top: -window.scrollY };
+
+            canvasEl.style.left = (rect.left - parentRect.left) + 'px';
+            canvasEl.style.top = (rect.top - parentRect.top) + 'px';
+            canvasEl.style.width = (rect.width - 1) + 'px';
+            canvasEl.style.height = (rect.height - 1) + 'px';
+
+            canvasEl.width = rect.width - 1;
+            canvasEl.height = rect.height - 1;
             let gl = canvasEl.getContext('webgl');
             if (gl)
               gl.viewport(0, 0, canvasEl.width, canvasEl.height);

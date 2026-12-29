@@ -143,7 +143,7 @@ which is another way of
 ```
 
 This will produce factorial of 99 (99!) for you like next:
-```
+<pre style="color: white; background: black;">
 > (let factorial ((n 99))
    (if (= n 0)
       1
@@ -151,11 +151,13 @@ This will produce factorial of 99 (99!) for you like next:
 9332621544394415268169923885626670049071596826438162
 1468592963895217599993229915608941463976156518286253
 6979208272237582511852109168640000000000000000000000
-```
+>
+</pre>
 
-   And a bit more complex example: how about Pi? I mean the calculation of the first 200 digits of Pi?
-   Please be patient - on slower PCs this may take some time.
-<pre><code id="samplePi" data-language="ol">(define (pi total-digits)
+And a bit more complex example: how about Pi? I mean the calculation of the first 200 digits of Pi?
+Please be patient - on slower PCs this may take some time.
+```ol
+(define (pi total-digits)
    (let loop ((q 1) (r 0) (t 1) (k 1) (n 3) (l 3) (digits total-digits))
       (unless (eq? digits 0)
          (if (< (- (+ (* 4 q) r) t) (* n t))
@@ -178,7 +180,8 @@ This will produce factorial of 99 (99!) for you like next:
                      digits)))))
     (print))
 
-(pi 200)</code><button class="doit" onclick="doit(samplePi.textContent)">send to the terminal</button></pre>
+(pi 200)
+```
 
 
 ### p.s.
